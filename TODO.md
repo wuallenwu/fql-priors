@@ -199,9 +199,15 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       from 100k): flow last-3 1.00, mean over evals 1.00, 0/57 collapses; stochastic MIP 0.93, 0.96, 0/57;
       MIP 0.82 +- 0.14, 0.89, 2/57; regression 0.83 +- 0.13, 0.86, 4/57. Collapses are ~5% of evals for the
       deterministic arms (seed 0 overstated them), and the last-3 now separates flow from them too.
-- [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
-      successful episodes), or where in the episode the one-step policy's action first leaves the
-      k-NN action set. Needs saving per-episode rows in `action_support.py`.
+- [x] Stall analysis for the scene decline (`analysis/stuck.py`, `results/stuck/stuck_scene.png`; 3 priors x
+      3 seeds x 5 ckpts x 20 episodes, 20-step windowed stall metric). Deterministic one-step policies (mip,
+      regression as trained, flow at z=0) stall on 29-40% of steps, 55-59% in failed episodes with mean longest
+      stalls of 330-356 of 750 steps; stochastic ones (flow as trained, mip / regression + 0.1 noise) 3-5%,
+      longest 14-20. Stalling grows over checkpoints exactly as success declines (mip 0.21 -> 0.44 stalled,
+      0.48 -> 0.35 success); stochastic policies stay flat. Flow made deterministic stalls like the others, so
+      this is a property of deployment determinism, not the prior. Answers "when is stochasticity needed":
+      when a deterministic closed loop can reach a fixed point (quasi-static manipulation, maze walls) and
+      the dynamics do not perturb it for you (antmaze's do; cube rarely reaches one).
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

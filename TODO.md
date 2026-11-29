@@ -125,8 +125,9 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
 - [x] Option 2 (flow prior, distill toward z=0 only; `--agent.distill_z=zero`) on antmaze, 3 seeds
       (`results/flowdet/`): last-3 success 0.94 +- 0.01 vs flow 0.74, MIP 0.90, regression 0.93.
       Channel (ii) confirmed: with one target per state the flow prior is as good as the deterministic
-      priors, so flow's antmaze deficit is entirely the spread of its distillation target. Scene arm of
-      the same experiment still running (prediction: drops to ~0.43).
+      priors, so flow's antmaze deficit is entirely the spread of its distillation target. Scene arm:
+      0.46 +- 0.17 (peak 0.89 then decline), i.e. the MIP / regression range, as the z=0 eval
+      predicted. Figures: `results/flowdet/{antmaze,scene}*.png` (via `analysis/plot_curves.py`).
 - [x] Cube sampling-mode eval, 3 seeds: no effect in either direction (flow 0.97 / 0.94 / 0.97; MIP
       0.94 -> 0.93; regression 0.88 -> 0.90). The tie case is insensitive to deployment stochasticity.
 - [x] Pointmaze sampling-mode eval on the alpha=10 checkpoints, seed 0: flow 0.41 -> 0.09 (z=0) /

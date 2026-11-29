@@ -78,11 +78,21 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       scene 0.81 (2% of states > 2), antmaze 0.66 (0%), single-Gaussian null 0.61-0.62. Same picture
       at k=5 and k=20. Read: antmaze is unimodal at the single-step level; scene is mostly unimodal
       with a small multimodal tail. Not the large difference the hypothesis assumed.
-- [ ] Rollout-state action support on scene (TA-endorsed): collect states visited by each checkpoint's
-      one-step policy during eval rollouts, rerun `analysis/action_support.py` metrics at those states,
-      compare the 300k (peak) vs 1M (declined) checkpoints for MIP / regression. ~1 GPU-h; needs a yes.
+- [x] Rollout-state action support on scene (TA-endorsed): `analysis/action_support.py --rollout_episodes 10`
+      on all 9 scene runs, ckpts 100k..1M; `analysis/plot_rollout.py` ->
+      `results/action_support/rollout_scene-play-singletask-v0.png`. Result: visited states are slightly
+      farther from the data than held-out states (2.0-2.4 vs 1.99) for ALL priors, with no prior
+      consistently farther; one-step action distance to nearby dataset actions and Q(one-step) minus
+      Q(nearest dataset action) overlap across priors at every checkpoint and do not grow as MIP /
+      regression decline. So the decline is not off-support drift or critic exploitation at visited
+      states either. Caveat: metrics are averaged over all visited states; failure episodes may be a
+      minority that the mean hides.
+- [x] cube-single added to `multimodality.py` (centroid gap: scene 0.81 > cube 0.73 > antmaze 0.66,
+      null 0.61). Cube does not cleanly separate from scene.
+- [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
+      successful episodes), or where in the episode the one-step policy's action first leaves the
+      k-NN action set. Needs saving per-episode rows in `action_support.py`.
 - [ ] Perturbed-state analysis (noise-perturbed validation states), same script, if time allows.
-- [ ] Optional: add cube-single to `multimodality.py` as the unimodal control (another ~250 MB download).
 - [ ] Extra seeds on scene only (6 runs, ~8 GPU-h), decide after the rollout-state result.
 - [ ] Dropped for time: multimodality dial dataset; new tasks; wall-clock comparison; MIP w/o noise.
 

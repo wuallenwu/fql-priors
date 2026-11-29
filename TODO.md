@@ -137,6 +137,15 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       Mechanism table now covers 4 envs (`results/eval_sampling/mechanism.png`): stochasticity helps
       on scene and pointmaze, is irrelevant on cube and antmaze; the training-target spread hurts on
       antmaze (option 2) and is irrelevant on cube.
+- [x] Stochastic MIP (method arm, `--agent.mip_sample_noise=True`: the second step is fed
+      t* a0 + (1 - t*) z, Much Ado's two-step variant) on scene + antmaze, 3 seeds (`results/smip/`):
+      scene last-3 0.58 +- 0.14 (MIP 0.43, flow 0.77), antmaze 0.90 +- 0.04 (= MIP 0.90). Its one-step
+      spread is 0.038 on scene (flow 0.060): the second step contracts the 0.1 z it is fed, so it
+      injects about two-thirds of flow's stochasticity and recovers a bit under half of flow's scene
+      gain, at MIP's two-evaluation cost. Antmaze unchanged, as predicted (channel (ii) is what hurts
+      there, and a spread of 0.08 at alpha=10 does not). Positive but partial; a larger (1 - t*) or
+      deployment noise (0.1 recovered the full gap in the eval) is the next knob. Figures:
+      `results/smip/<env>.png`.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std
@@ -162,10 +171,6 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       alpha=3 seeds 1-2 (2 runs). Then MIP / regression seeds 1-2 at alpha=3 if sane (4 runs).
       Command: `modal run --detach modal_app.py::batch --envs pointmaze-medium-navigate-singletask-v0
       --priors mip,regression --seeds 0 --run-group pointmaze --alphas 3` (+ `--priors flow --seeds 1,2`).
-- [ ] Pointmaze z=0 / noise eval on the alpha=10 checkpoints is queued (see EXPERIMENTS.md); with the
-      alpha result above it is less central, but it still shows whether flow@10's loss was its spread.
-- [ ] Option 2 (flow prior, deterministic z=0 distillation) on scene, 3 seeds (~4.5 GPU-h), if we want
-      to pin the mechanism. Needs a yes.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.

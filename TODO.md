@@ -159,9 +159,12 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       and strongly separated. Flow mean over evals 0.14 (best 0.38, nonzero at 16/19 evals, spread 0.50);
       MIP 0.03 (0.60 once, else 0.00); regression 0.00 everywhere. The hypothesis ordering holds where the
       endpoint is not saturated, but all arms are low, alpha 3 is untested here, and it is one seed.
-- [ ] pointmaze-large follow-ups, launched Nov 29 15:12 (see EXPERIMENTS.md): seeds 1-2 for the 3 priors and
-      stochastic MIP seed 0. Pending. The flow alpha check (1 and 10) is skipped for now, by decision; revisit
-      only if the flow seeds disagree.
+- [x] pointmaze-large follow-ups (Nov 29 15:12): seeds 1-2 for the 3 priors and stochastic MIP seed 0.
+      Three seeds, mean over evals from 100k: flow 0.13 +- 0.05 (nonzero at 47/57 evals, spread 0.50), MIP
+      0.04 +- 0.01 (4/57, isolated spikes of 0.5-0.6), regression 0.01 +- 0.01 (1/57); stochastic MIP seed 0
+      0.11 (10/19, spread 0.10). The ordering flow > stochastic MIP > MIP > regression holds below the ceiling
+      and the zero-eval rate follows deployed spread. No flow seed is at 0, so the flow alpha check (1 and 10)
+      stays skipped.
 - [x] Stochastic MIP with t*=0.75 on scene, 3 seeds (`results/smip_t075/`): 0.36 +- 0.05, below MIP (0.43)
       and t*=0.9 stochastic (0.58). Deployed spread halved to 0.015 (t*=0.9: 0.038): a second step trained
       on 0.25 z denoises harder, so more input noise gives less output noise. Success tracks the deployed

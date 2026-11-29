@@ -80,6 +80,7 @@ modal volume get fql-priors exp/fql/<path>/eval.csv ./local/eval.csv
 | 2026-11-29 02:35 | analysis → `/vol/analysis/eval_sampling_scene-play-singletask-v0_flow_sd0.csv` | scene-play-singletask-v0 | flow | 0 | (ckpts 200k,400k,...,1M) | `analysis/eval_sampling.py` defaults: 50 episodes x {stochastic, zero, mean(32 z)} | running (app `ap-9wrx5pwZCekZUAvRSegmu0`) | Much Ado Evidence B inside FQL: does the flow arm's success depend on sampling z at deployment? One job per seed. |
 | 2026-11-29 02:36 | analysis → `/vol/analysis/eval_sampling_scene-play-singletask-v0_flow_sd1.csv` | scene-play-singletask-v0 | flow | 1 | same | same | running (app `ap-41nY5zLVS9BvpxdhJe41N0`) | |
 | 2026-11-29 02:37 | analysis → `/vol/analysis/eval_sampling_scene-play-singletask-v0_flow_sd2.csv` | scene-play-singletask-v0 | flow | 2 | same | same | running (app `ap-6LVo2SE09sgshSYk2unqqr`) | |
+| 2026-11-29 02:41 | `smoke/sd000_20261129_074134` | pointmaze-medium-navigate-singletask-v0 | flow | 0 | 20k | `--agent.alpha=10 --agent.q_agg=min --eval_interval=10000 --save_interval=10000` (alpha/q_agg borrowed from antmaze; FQL published no pointmaze settings) | done (~4 min, app `ap-eMr7HbRpNxJ5OhGPGO6cpf`) | Smoke test for the multimodal-regime env. No NaNs; prior_spread 0.56, onestep_spread 0.55 (matches the dataset's local action std 0.55); success 0.02 at 20k (too early to judge). ~2.1 ms/train step; eval of 50 x 1000-step episodes dominates, est. ~1 h per 1M-step run. Logs in `results/smoke/pointmaze_sd000_20261129_074134/`. |
 
 ## Planned (not launched; needs approval)
 

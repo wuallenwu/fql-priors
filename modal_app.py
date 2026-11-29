@@ -114,13 +114,13 @@ def batch(
 
 
 @app.function(gpu='A10G', timeout=2 * 3600, volumes={VOL: volume})
-def analyze(script_args: list[str]):
+def analyze(script: str, script_args: list[str]):
     os.makedirs(f'{VOL}/ogbench', exist_ok=True)
     link = os.path.expanduser('~/.ogbench')
     if not os.path.lexists(link):
         os.symlink(f'{VOL}/ogbench', link)
     try:
-        subprocess.run(['python', 'analysis/action_support.py', *script_args], cwd=REPO, check=True, env=dict(os.environ, PYTHONPATH=REPO))
+        subprocess.run(['python', script, *script_args], cwd=REPO, check=True, env=dict(os.environ, PYTHONPATH=REPO))
     finally:
         volume.commit()
 
@@ -128,4 +128,10 @@ def analyze(script_args: list[str]):
 @app.local_entrypoint()
 def action_support(args: str):
     """modal run modal_app.py::action_support --args "--runs '/vol/exp/fql/midway/<env>/*/sd*' --out /vol/analysis/x.csv"."""
-    analyze.remote(shlex.split(args))
+    analyze.remote('analysis/action_support.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def eval_sampling(args: str):
+    """modal run modal_app.py::eval_sampling --args "--runs '/vol/exp/fql/midway/<env>/flow/sd*' --out /vol/analysis/x.csv"."""
+    analyze.remote('analysis/eval_sampling.py', shlex.split(args))

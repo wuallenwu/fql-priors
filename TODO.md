@@ -211,6 +211,8 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       this is a property of deployment determinism, not the prior. Answers "when is stochasticity needed":
       when a deterministic closed loop can reach a fixed point (quasi-static manipulation, maze walls) and
       the dynamics do not perturb it for you (antmaze's do; cube rarely reaches one).
+- [ ] Stall analysis on pointmaze-large (launched Nov 29 17:48, 3 jobs, see EXPERIMENTS.md): do the deterministic
+      arms fail by stalling at walls while flow's failures are wandering, and does 0.5 action noise lift them? Pending.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

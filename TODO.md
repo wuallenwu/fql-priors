@@ -152,6 +152,10 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       over evals 0.96 (MIP 0.88, regression 0.79, flow 1.00), occasional partial dips remain, spread 0.11
       vs flow 0.48. Reliability on the multimodal dataset tracks the deployed policy's spread:
       0.005 -> collapses to 0, 0.11 -> dips, 0.48 -> perfect at every eval. Deployment stochasticity again.
+- [x] Multimodality of pointmaze-large / giant-navigate (`results/multimodality/`): centroid gap 1.03 / 1.02
+      with 7.9% / 9.6% of states > 2, local/global action std 0.80 / 0.79, i.e. the same hidden-goal
+      multimodality as medium (0.98, 7.4%) on a harder maze. Candidate for a multimodal test that is not
+      at the ceiling: pointmaze-large-navigate at alpha 3, 3 priors x seed 0 first (needs a yes).
 - [ ] Stochastic MIP with t*=0.75 on scene, 3 seeds (`smip_t075/`, launched 12:22): pending. Question:
       does a larger injected noise close the rest of the scene gap (0.58 -> 0.77) or get contracted away?
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three

@@ -3,8 +3,9 @@
     python analysis/plot_stuck.py results/stuck/stuck_scene_*.csv --out results/stuck/stuck_scene.png
 
 Left: success rate per configuration (prior + deployment mode), checkpoints on x. Middle: mean fraction of stalled
-steps per episode (state change below 0.1 x the dataset's median per-step change), failed episodes as filled markers
-and successful ones as hollow markers. Right: mean longest stall per episode, same split. Lines average over seeds.
+steps per episode (net standardized state displacement over the next 20 steps below 0.1 x the dataset's typical
+20-step displacement), failed episodes as filled markers and successful ones as hollow markers. Right: mean longest
+stall per episode (steps), same split. Lines average over seeds.
 """
 
 import argparse
@@ -47,7 +48,7 @@ for prior, mode in configs:
         label=label,
         **kw,
     )
-    for key, ax in [('stuck_frac', ax_f), ('longest_stuck', ax_l)]:
+    for key, ax in [('stuck_frac_w', ax_f), ('longest_stuck_w', ax_l)]:
         for ok, mfc in [(0.0, COLORS[prior]), (1.0, 'white')]:
             ys = [
                 np.mean([float(r[key]) for r in by_step[s] if float(r['success']) == ok])
@@ -66,7 +67,7 @@ for prior, mode in configs:
                 **kw,
             )
 ax_s.set(title='success rate', ylim=(-0.02, 1.02))
-ax_f.set(title='stalled fraction of steps (filled = failed episodes, hollow = succeeded)')
+ax_f.set(title='stalled fraction of steps, 20-step window (filled = failed, hollow = succeeded)')
 ax_l.set(title='longest stall (steps)')
 for ax in (ax_s, ax_f, ax_l):
     ax.set_xlabel('steps (M)')

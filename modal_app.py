@@ -138,6 +138,12 @@ def action_support(args: str):
 
 
 @app.local_entrypoint()
+def stuck(args: str):
+    """modal run modal_app.py::stuck --args "--runs '/vol/exp/fql/midway/<env>/mip/sd*' --modes stochastic,noise0.1 --out /vol/analysis/x.csv"."""
+    analyze.remote('analysis/stuck.py', shlex.split(args))
+
+
+@app.local_entrypoint()
 def eval_sampling(args: str):
     """modal run modal_app.py::eval_sampling --args "--runs '/vol/exp/fql/midway/<env>/flow/sd*' --out /vol/analysis/x.csv"."""
     analyze.remote('analysis/eval_sampling.py', shlex.split(args))

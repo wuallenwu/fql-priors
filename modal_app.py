@@ -36,9 +36,12 @@ app = modal.App('fql-priors', image=image)
 
 # main.py hardcodes wandb.init(mode='online'), which beats WANDB_MODE, so force the mode here.
 # shortcut: monkeypatch until main.py gets a --wandb_mode flag (commit 4).
+# FQL also tags each run with its run_group; wandb caps tags at 64 chars and batch groups
+# (<group>/<env>/<prior>/alpha<a>) can exceed that, so keep the tag's last 64 chars.
 SHIM = (
     "import os, runpy, sys, jax, wandb; print('jax devices:', jax.devices(), flush=True); _init = wandb.init; "
-    "wandb.init = lambda **k: _init(**{**k, 'mode': os.environ['WANDB_MODE']}); "
+    "wandb.init = lambda **k: _init(**{**k, 'mode': os.environ['WANDB_MODE'], "
+    "'tags': [t[-64:] for t in (k.get('tags') or [])]}); "
     "sys.argv[0] = 'main.py'; runpy.run_path('main.py', run_name='__main__')"
 )
 

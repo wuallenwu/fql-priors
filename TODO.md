@@ -157,8 +157,11 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       multimodality as medium (0.98, 7.4%) on a harder maze.
 - [ ] pointmaze-large-navigate at alpha 3, 3 priors x seed 0 (launched 13:50, see EXPERIMENTS.md): pending.
       Then seeds 1-2 (6 runs, ~6 GPU-h, needs a yes) if seed 0 is sane and below the ceiling.
-- [ ] Stochastic MIP with t*=0.75 on scene, 3 seeds (`smip_t075/`, launched 12:22): pending. Question:
-      does a larger injected noise close the rest of the scene gap (0.58 -> 0.77) or get contracted away?
+- [x] Stochastic MIP with t*=0.75 on scene, 3 seeds (`results/smip_t075/`): 0.36 +- 0.05, below MIP (0.43)
+      and t*=0.9 stochastic (0.58). Deployed spread halved to 0.015 (t*=0.9: 0.038): a second step trained
+      on 0.25 z denoises harder, so more input noise gives less output noise. Success tracks the deployed
+      spread (0.015 / 0.038 / 0.060 -> 0.36 / 0.58 / 0.77), but t* is the wrong knob: it changes the prior
+      too. Deployment-time noise is the direct knob (MIP + 0.1: 0.71). Report as a negative with a reason.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

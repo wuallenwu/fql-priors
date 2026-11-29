@@ -84,6 +84,7 @@ modal volume get fql-priors exp/fql/<path>/eval.csv ./local/eval.csv
 | 2026-11-29 02:53 | `pointmaze/pointmaze-medium-navigate-singletask-v0/flow/sd000_20261129_075309` | pointmaze-medium-navigate-singletask-v0 | flow | 0 | 1M | `--agent.q_agg=min --agent.alpha=10 --eval_interval=50000 --save_interval=100000` (alpha/q_agg borrowed from antmaze; not published for this env) | running (app `ap-fl85Eisk38NQetFNRpSBUE`) | Multimodal-regime env (state-level multimodality confirmed in `results/multimodality/`). Seed 0 first; seeds 1-2 only if curves look sane. |
 | 2026-11-29 02:53 | `pointmaze/pointmaze-medium-navigate-singletask-v0/mip/sd000_20261129_075309` | pointmaze-medium-navigate-singletask-v0 | mip | 0 | 1M | same | running (app `ap-fl85Eisk38NQetFNRpSBUE`) | |
 | 2026-11-29 02:53 | `pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309` | pointmaze-medium-navigate-singletask-v0 | regression | 0 | 1M | same | running (app `ap-fl85Eisk38NQetFNRpSBUE`) | |
+| 2026-11-29 03:02 | analysis → `/vol/analysis/smoke_eval_sampling_noise.csv` | cube-single-play-singletask-v0 | mip | 0 | (smoke ckpt 20k) | `analysis/eval_sampling.py --modes noise0.1 --num_episodes 2` | done (~3 min, app `ap-FCF29tIK0VDtFWUn3oTl7X`) | Smoke test of the new `noise<s>` mode (Gaussian action noise added at deployment). 1 row written. |
 
 ## Planned (not launched; needs approval)
 

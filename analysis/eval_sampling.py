@@ -1,7 +1,9 @@
 """Evaluate a checkpoint's one-step policy under different noise-sampling strategies (Much Ado, Sec. 3.2 Evidence B).
 
 Modes: stochastic (z ~ N(0, I), FQL's default), zero (z = 0), mean (average of the one-step outputs over n_noise
-z draws, then clipped). If success holds with zero / mean, the spread of the deployed policy is not what wins.
+z draws, then clipped), noise<s> (stochastic z plus Gaussian action noise of std s, e.g. noise0.1; for the
+near-deterministic MIP / regression policies this tests whether deployment-time stochasticity alone helps).
+If success holds with zero / mean, the spread of the deployed policy is not what wins.
 One CSV row per (run, checkpoint step, mode) with the success rate over num_episodes.
 
     python analysis/eval_sampling.py --runs '/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd000*' --out out.csv
@@ -61,6 +63,10 @@ class Sampler:
         elif self.mode == 'mean':
             z = jax.random.normal(seed, (self.n_noise, *shape))
             a = onestep(self.agent, jnp.broadcast_to(obs, (self.n_noise, *obs.shape)), z).mean(0)
+        elif self.mode.startswith('noise'):
+            z_seed, eps_seed = jax.random.split(seed)
+            a = onestep(self.agent, obs, jax.random.normal(z_seed, shape))
+            a = a + float(self.mode[len('noise') :]) * jax.random.normal(eps_seed, shape)
         else:
             raise ValueError(self.mode)
         return jnp.clip(a, -1, 1)

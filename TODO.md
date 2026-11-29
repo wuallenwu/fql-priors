@@ -166,11 +166,10 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       alpha=1 is bistable (7/20 zeros); alpha=10 was the 0.31 arm. The alpha=10 pointmaze result was a
       constraint artifact. On the one genuinely multimodal dataset, a flow prior at a sane alpha is
       perfect while keeping its stochasticity, and the deterministic priors at alpha=10 were bistable.
-- [ ] PENDING (launch was blocked by the permission classifier; needs an explicit yes): pointmaze
-      MIP + regression at alpha=3, seed 0 (2 runs, ~1.7 GPU-h) for a fair comparison, and flow
-      alpha=3 seeds 1-2 (2 runs). Then MIP / regression seeds 1-2 at alpha=3 if sane (4 runs).
-      Command: `modal run --detach modal_app.py::batch --envs pointmaze-medium-navigate-singletask-v0
-      --priors mip,regression --seeds 0 --run-group pointmaze --alphas 3` (+ `--priors flow --seeds 1,2`).
+- [ ] Pointmaze alpha=3 set, launched by Daniel Nov 29 11:51-12:06 (mip + regression seed 0, flow
+      seeds 1-2; see EXPERIMENTS.md): results pending, then fetch into `results/pointmaze/` and replot
+      `results/pointmaze/curves.png`. The first regression launch crashed on wandb's 64-char tag limit
+      (fixed in the Modal shim). Then MIP / regression seeds 1-2 at alpha=3 if sane (4 runs, needs a yes).
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.

@@ -85,6 +85,8 @@ modal volume get fql-priors exp/fql/<path>/eval.csv ./local/eval.csv
 | 2026-11-29 02:53 | `pointmaze/pointmaze-medium-navigate-singletask-v0/mip/sd000_20261129_075309` | pointmaze-medium-navigate-singletask-v0 | mip | 0 | 1M | same | running (app `ap-fl85Eisk38NQetFNRpSBUE`) | |
 | 2026-11-29 02:53 | `pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309` | pointmaze-medium-navigate-singletask-v0 | regression | 0 | 1M | same | running (app `ap-fl85Eisk38NQetFNRpSBUE`) | |
 | 2026-11-29 03:02 | analysis → `/vol/analysis/smoke_eval_sampling_noise.csv` | cube-single-play-singletask-v0 | mip | 0 | (smoke ckpt 20k) | `analysis/eval_sampling.py --modes noise0.1 --num_episodes 2` | done (~3 min, app `ap-FCF29tIK0VDtFWUn3oTl7X`) | Smoke test of the new `noise<s>` mode (Gaussian action noise added at deployment). 1 row written. |
+| 2026-11-29 03:08 | analysis → `/vol/analysis/eval_sampling_scene-play-singletask-v0_mip_sd{0,1,2}.csv` | scene-play-singletask-v0 | mip | 0,1,2 | (ckpts 200k,400k,...,1M) | `analysis/eval_sampling.py --modes stochastic,noise0.05,noise0.1` (50 episodes each) | running (apps `ap-k0oIObhw8wXFNKLpNd1rHi`, `ap-84R05kqWRDBad1Chh4cJ96`, `ap-ual4NDKQ7ccolVDehtfodS`) | Does deployment-time action noise (bracketing flow's one-step spread ~0.06) recover the deterministic priors' success? One job per seed. |
+| 2026-11-29 03:08 | analysis → `/vol/analysis/eval_sampling_scene-play-singletask-v0_regression_sd{0,1,2}.csv` | scene-play-singletask-v0 | regression | 0,1,2 | same | same | running (apps `ap-VbXLeW2lzyt5UlNCf7ioKf`, `ap-EYRRwnflG1i7xPRobv0UUZ`, `ap-YUiNMBESn264dJCwBEdujG`) | |
 
 ## Planned (not launched; needs approval)
 

@@ -141,10 +141,18 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       policy too much stochasticity at this alpha; the deterministic priors commit to one mode and the
       critic sometimes picks the right one. Consistent with the scene mechanism (stochasticity is the
       lever) but in the opposite direction. One seed, alpha untuned: do not over-read.
-- [ ] Pointmaze follow-ups (need a yes): (a) flow at alpha 1 and 3, seed 0 (~1.6 GPU-h), since
-      flow plausibly needs a looser constraint here; (b) seeds 1-2 for all three at whatever alpha
-      (~5 GPU-h); (c) the same z=0 / noise eval on pointmaze checkpoints (~1 GPU-h), which would
-      show whether flow's loss here is the stochasticity itself.
+- [x] Pointmaze flow alpha check, seed 0 (`results/pointmaze/.../flow/alpha{1,3}/`): alpha=3 gives
+      1.00 at every eval from 100k on, with one-step spread 0.49 (fully stochastic deployed policy);
+      alpha=1 is bistable (7/20 zeros); alpha=10 was the 0.31 arm. The alpha=10 pointmaze result was a
+      constraint artifact. On the one genuinely multimodal dataset, a flow prior at a sane alpha is
+      perfect while keeping its stochasticity, and the deterministic priors at alpha=10 were bistable.
+- [ ] PENDING (launch was blocked by the permission classifier; needs an explicit yes): pointmaze
+      MIP + regression at alpha=3, seed 0 (2 runs, ~1.7 GPU-h) for a fair comparison, and flow
+      alpha=3 seeds 1-2 (2 runs). Then MIP / regression seeds 1-2 at alpha=3 if sane (4 runs).
+      Command: `modal run --detach modal_app.py::batch --envs pointmaze-medium-navigate-singletask-v0
+      --priors mip,regression --seeds 0 --run-group pointmaze --alphas 3` (+ `--priors flow --seeds 1,2`).
+- [ ] Pointmaze z=0 / noise eval on the alpha=10 checkpoints is queued (see EXPERIMENTS.md); with the
+      alpha result above it is less central, but it still shows whether flow@10's loss was its spread.
 - [ ] Option 2 (flow prior, deterministic z=0 distillation) on scene, 3 seeds (~4.5 GPU-h), if we want
       to pin the mechanism. Needs a yes.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.

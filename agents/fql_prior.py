@@ -214,7 +214,10 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
             actions = prior(observations, jnp.zeros_like(noises), jnp.zeros(t_shape), is_encoded=True)
             if self.config['prior'] == 'mip':
                 t_star = self.config['mip_t']
-                actions = prior(observations, t_star * actions, jnp.full(t_shape, t_star), is_encoded=True)
+                # Stochastic MIP (Much Ado's two-step variant): feed the second step the interpolant
+                # t* a0 + (1 - t*) z it was trained on, with fresh noise z, instead of t* a0.
+                x_t = t_star * actions + ((1 - t_star) * noises if self.config['mip_sample_noise'] else 0.0)
+                actions = prior(observations, x_t, jnp.full(t_shape, t_star), is_encoded=True)
         actions = jnp.clip(actions, -1, 1)
         return actions
 
@@ -313,6 +316,7 @@ def get_config():
             flow_steps=10,  # Number of flow steps.
             prior='flow',  # Behavior prior: 'flow', 'mip', or 'regression'.
             mip_t=0.9,  # MIP's t* (second-step time).
+            mip_sample_noise=False,  # MIP sampler: add (1 - t*) z to the second step's input (stochastic MIP).
             distill_z='random',  # Noise for distillation / deployment: 'random' (FQL default) or 'zero'.
             normalize_q_loss=False,  # Whether to normalize the Q loss.
             encoder=ml_collections.config_dict.placeholder(str),  # Visual encoder name (None, 'impala_small', etc.).

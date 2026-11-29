@@ -39,6 +39,9 @@ p.add_argument('--n_states', type=int, default=512)
 p.add_argument('--n_noise', type=int, default=32)
 p.add_argument('--k', type=int, default=10)
 p.add_argument('--rollout_episodes', type=int, default=0, help='if > 0, use states visited in this many eval episodes')
+p.add_argument(
+    '--perturb_std', type=float, default=0.0, help='Gaussian noise (in per-dim std units) added to the val states'
+)
 p.add_argument('--out', required=True)
 args = p.parse_args()
 
@@ -79,7 +82,15 @@ for env_name, env_runs in by_env.items():
     rng = np.random.default_rng(0)
     idx = rng.choice(val.size, args.n_states, replace=False)
     val_obs, val_a = jnp.asarray(val['observations'][idx]), jnp.asarray(val['actions'][idx])
+    if args.perturb_std > 0:
+        # Off-support states (Much Ado's off-manifold test): perturb each held-out state in standardized
+        # observation space. The dataset action no longer applies, so q_data / data_dist use the action
+        # at the nearest training state, as in rollout mode.
+        obs_sd = np.asarray(train['observations']).std(0) + 1e-6
+        val_obs = val_obs + args.perturb_std * obs_sd * rng.standard_normal(val_obs.shape).astype(np.float32)
     val_nb, val_state_dist = knn_actions(train, val_obs, args.k)
+    if args.perturb_std > 0:
+        val_a = val_nb[:, 0]
     noises = jax.random.normal(jax.random.PRNGKey(0), (args.n_noise, args.n_states, val_a.shape[-1]))
 
     for d, flags in env_runs:
@@ -112,7 +123,7 @@ for env_name, env_runs in by_env.items():
                     prior_spread=float(prior_a.std(0).mean()), onestep_spread=float(onestep_a.std(0).mean()),
                     prior_dist=min_dist(prior_a, nb), onestep_dist=min_dist(onestep_a, nb), data_dist=min_dist(a_data, nb),
                     q_prior=float(jax.vmap(q_fn)(prior_a).mean()), q_onestep=float(jax.vmap(q_fn)(onestep_a).mean()),
-                    q_data=float(q_fn(a_data).mean()), state_dist=state_dist, **extra, run=d,
+                    q_data=float(q_fn(a_data).mean()), state_dist=state_dist, perturb_std=args.perturb_std, **extra, run=d,
                 )
             )  # fmt: skip
             print(rows[-1], flush=True)

@@ -146,6 +146,9 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       there, and a spread of 0.08 at alpha=10 does not). Positive but partial; a larger (1 - t*) or
       deployment noise (0.1 recovered the full gap in the eval) is the next knob. Figures:
       `results/smip/<env>.png`.
+- [ ] Stochastic MIP extensions (approved Nov 29, launched 12:16-12:22, see EXPERIMENTS.md): cube at the
+      published alpha and pointmaze at alpha 3 (3 seeds each, `smip/`), and scene with t*=0.75 (3 seeds,
+      `smip_t075/`). Results pending; then `analysis/plot_curves.py` needs a label for mip_t != 0.9.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

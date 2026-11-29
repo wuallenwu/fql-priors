@@ -75,6 +75,8 @@ PUBLISHED_FLAGS = {
     'cube-single-play-singletask-v0': '--agent.alpha=300',
     'scene-play-singletask-v0': '--agent.alpha=300',
     'antmaze-large-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
+    # Not in FQL's paper; antmaze's navigation flags borrowed as a starting point (see EXPERIMENTS.md).
+    'pointmaze-medium-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
 }
 
 

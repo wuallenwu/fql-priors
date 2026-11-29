@@ -190,8 +190,10 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       wrong heading everywhere, intermittently. Endpoint tie, reliability gap. Consistent with the
       mechanism story: deployed-policy stochasticity, not distribution modeling per se; the stochastic
       MIP pointmaze runs (in flight) test whether injected noise removes the collapses.
-- [ ] MIP / regression seeds 1-2 at alpha=3 on pointmaze (4 runs, ~3 GPU-h), launched by Daniel Nov 29
-      13:35: pending; then update the reliability table (collapse counts over 57 evals per arm).
+- [x] MIP / regression seeds 1-2 at alpha=3 on pointmaze. Three-seed reliability table (19 evals per seed
+      from 100k): flow last-3 1.00, mean over evals 1.00, 0/57 collapses; stochastic MIP 0.93, 0.96, 0/57;
+      MIP 0.82 +- 0.14, 0.89, 2/57; regression 0.83 +- 0.13, 0.86, 4/57. Collapses are ~5% of evals for the
+      deterministic arms (seed 0 overstated them), and the last-3 now separates flow from them too.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.

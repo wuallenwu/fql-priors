@@ -96,8 +96,17 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       on a dataset re-collected with a deterministic (z=0) flow expert. Their explanation for the
       absence of state-level multimodality (high-dim observations resolve the ambiguity) matches our
       k-NN result on cube / scene / antmaze.
-- [ ] Evidence B inside FQL (`analysis/eval_sampling.py`): scene flow checkpoints 200k..1M evaluated
-      with z stochastic / zero / mean(32 z), 50 episodes each, one Modal job per seed. Running.
+- [x] Evidence B inside FQL (`analysis/eval_sampling.py`, `analysis/plot_eval_sampling.py`,
+      `results/eval_sampling/`): scene flow checkpoints 200k..1M, z stochastic / zero / mean(32 z),
+      50 episodes each, 3 seeds. Mean success over checkpoints: 0.77 / 0.41 / 0.48; the drop holds at
+      every checkpoint and seed; at 1M the deterministic modes land in the MIP / regression range.
+      So, unlike BC (Much Ado), FQL's flow-distilled one-step policy needs its sampling at deployment.
+      First mechanism-level signal: part of flow's scene advantage may be deployment-time
+      stochasticity (MIP / regression one-step spread is ~0.004 vs flow's ~0.06).
+- [ ] Direct test of that: evaluate the MIP and regression scene checkpoints with Gaussian action noise
+      at deployment (`--modes stochastic,noise0.05,noise0.1`, bracketing flow's spread). If success
+      recovers toward flow's, deployment stochasticity is the mechanism; if not, the benefit is in
+      training (distillation toward spread-out targets). ~1 GPU-h (6 jobs). Needs a yes.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

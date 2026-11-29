@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+scene-play-singletask-v0,flow,300.0,2,200000,stochastic,50,0.68,-910.1,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,200000,zero,50,0.24,-1210.56,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,200000,mean,50,0.3,-1204.98,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,400000,stochastic,50,0.68,-883.18,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,400000,zero,50,0.16,-947.88,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,400000,mean,50,0.66,-917.04,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,600000,stochastic,50,0.66,-988.08,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,600000,zero,50,0.4,-949.32,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,600000,mean,50,0.4,-1003.36,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,800000,stochastic,50,0.7,-896.88,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,800000,zero,50,0.58,-929.6,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,800000,mean,50,0.34,-1048.12,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,1000000,stochastic,50,0.84,-826.56,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,1000000,zero,50,0.28,-1060.7,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200
+scene-play-singletask-v0,flow,300.0,2,1000000,mean,50,0.72,-805.24,/vol/exp/fql/midway/scene-play-singletask-v0/flow/sd002_20261117_080200

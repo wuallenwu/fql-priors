@@ -85,7 +85,7 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
         # state, like MIP / regression), so the one-step policy is also trained and deployed at z=0.
         rng, noise_rng = jax.random.split(rng)
         noises = jax.random.normal(noise_rng, (batch_size, action_dim))
-        if self.config['distill_z'] == 'zero':
+        if self.config.get('distill_z', 'random') == 'zero':
             noises = jnp.zeros_like(noises)
         target_flow_actions = self.compute_flow_actions(batch['observations'], noises=noises)
         actor_actions = self.network.select('actor_onestep_flow')(batch['observations'], noises, params=grad_params)
@@ -186,7 +186,7 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
                 self.config['action_dim'],
             ),
         )
-        if self.config['distill_z'] == 'zero':
+        if self.config.get('distill_z', 'random') == 'zero':
             noises = jnp.zeros_like(noises)
         actions = self.network.select('actor_onestep_flow')(observations, noises)
         actions = jnp.clip(actions, -1, 1)
@@ -216,7 +216,8 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
                 t_star = self.config['mip_t']
                 # Stochastic MIP (Much Ado's two-step variant): feed the second step the interpolant
                 # t* a0 + (1 - t*) z it was trained on, with fresh noise z, instead of t* a0.
-                x_t = t_star * actions + ((1 - t_star) * noises if self.config['mip_sample_noise'] else 0.0)
+                # .get: checkpoints saved before this option existed have no such key in their config.
+                x_t = t_star * actions + ((1 - t_star) * noises if self.config.get('mip_sample_noise', False) else 0.0)
                 actions = prior(observations, x_t, jnp.full(t_shape, t_star), is_encoded=True)
         actions = jnp.clip(actions, -1, 1)
         return actions

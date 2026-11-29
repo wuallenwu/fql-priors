@@ -219,6 +219,9 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
                 # .get: checkpoints saved before this option existed have no such key in their config.
                 x_t = t_star * actions + ((1 - t_star) * noises if self.config.get('mip_sample_noise', False) else 0.0)
                 actions = prior(observations, x_t, jnp.full(t_shape, t_star), is_encoded=True)
+                # Spread-matched MIP: Gaussian noise of a fixed std on the sampler's output, so the prior (and
+                # the one-step policy distilled at the same z) has exactly this spread; set to flow's measured spread.
+                actions = actions + self.config.get('mip_noise_std', 0.0) * noises
         actions = jnp.clip(actions, -1, 1)
         return actions
 
@@ -318,6 +321,7 @@ def get_config():
             prior='flow',  # Behavior prior: 'flow', 'mip', or 'regression'.
             mip_t=0.9,  # MIP's t* (second-step time).
             mip_sample_noise=False,  # MIP sampler: add (1 - t*) z to the second step's input (stochastic MIP).
+            mip_noise_std=0.0,  # MIP sampler: std of Gaussian noise added to the output (spread-matched MIP).
             distill_z='random',  # Noise for distillation / deployment: 'random' (FQL default) or 'zero'.
             normalize_q_loss=False,  # Whether to normalize the Q loss.
             encoder=ml_collections.config_dict.placeholder(str),  # Visual encoder name (None, 'impala_small', etc.).

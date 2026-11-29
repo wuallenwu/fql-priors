@@ -7,6 +7,9 @@ record per episode:
   stuck_frac     fraction of steps whose standardized state change is below `stuck_eps` x the dataset's median
                  per-step change (the policy is not moving the state)
   longest_stuck  longest run of consecutive such steps
+  stuck_frac_w   same with a window: fraction of steps t whose net standardized displacement over the next
+                 `window` steps is below `stuck_eps` x window x that median (robust to action-noise jitter)
+  longest_stuck_w  longest run of such windowed steps
   act_change     mean standardized change of the action between consecutive steps (0 = repeating the same action)
 One CSV row per (run, checkpoint step, mode, episode).
 
@@ -37,6 +40,7 @@ p.add_argument('--num_episodes', type=int, default=20)
 p.add_argument(
     '--stuck_eps', type=float, default=0.1, help='stuck if state change < eps x dataset median per-step change'
 )
+p.add_argument('--window', type=int, default=20)
 p.add_argument('--out', required=True)
 args = p.parse_args()
 
@@ -112,18 +116,24 @@ for env_name, env_runs in by_env.items():
                     acts = np.asarray(traj['action'])
                     change = np.linalg.norm(np.diff(obs, axis=0) / obs_sd, axis=1)
                     stuck = change < args.stuck_eps * median_change
+                    W = args.window
+                    disp = np.linalg.norm((obs[W:] - obs[:-W]) / obs_sd, axis=1) if len(obs) > W else np.zeros(0)
+                    stuck_w = disp < args.stuck_eps * W * median_change
                     rows.append(
                         {
                             'env': env_name, 'prior': config['prior'], 'alpha': config['alpha'], 'seed': flags['seed'],
                             'step': int(step), 'mode': mode, 'episode': i, 'success': float(traj['info'][-1]['success']),
                             'length': len(obs), 'stuck_frac': float(stuck.mean()), 'longest_stuck': longest_run(stuck),
+                            'stuck_frac_w': float(stuck_w.mean()) if len(stuck_w) else 0.0,
+                            'longest_stuck_w': longest_run(stuck_w),
                             'act_change': float(np.linalg.norm(np.diff(acts, axis=0) / act_sd, axis=1).mean()), 'run': d,
                         }
                     )  # fmt: skip
                 r = rows[-args.num_episodes :]
                 print(
                     f'{d} step {step} {mode}: success {np.mean([x["success"] for x in r]):.2f} '
-                    f'stuck_frac {np.mean([x["stuck_frac"] for x in r]):.3f} longest {np.mean([x["longest_stuck"] for x in r]):.1f}',
+                    f'stuck_frac {np.mean([x["stuck_frac"] for x in r]):.3f} longest {np.mean([x["longest_stuck"] for x in r]):.1f} '
+                    f'windowed {np.mean([x["stuck_frac_w"] for x in r]):.3f} / {np.mean([x["longest_stuck_w"] for x in r]):.1f}',
                     flush=True,
                 )
 

@@ -155,8 +155,13 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
 - [x] Multimodality of pointmaze-large / giant-navigate (`results/multimodality/`): centroid gap 1.03 / 1.02
       with 7.9% / 9.6% of states > 2, local/global action std 0.80 / 0.79, i.e. the same hidden-goal
       multimodality as medium (0.98, 7.4%) on a harder maze.
-- [ ] pointmaze-large-navigate at alpha 3, 3 priors x seed 0 (launched 13:50, see EXPERIMENTS.md): pending.
-      Then seeds 1-2 (6 runs, ~6 GPU-h, needs a yes) if seed 0 is sane and below the ceiling.
+- [x] pointmaze-large-navigate at alpha 3, seed 0 (`results/pointmaze/curves_large.png`): below the ceiling
+      and strongly separated. Flow mean over evals 0.14 (best 0.38, nonzero at 16/19 evals, spread 0.50);
+      MIP 0.03 (0.60 once, else 0.00); regression 0.00 everywhere. The hypothesis ordering holds where the
+      endpoint is not saturated, but all arms are low, alpha 3 is untested here, and it is one seed.
+- [ ] pointmaze-large follow-ups (need a yes): (a) seeds 1-2 for the 3 priors (6 runs, ~5 GPU-h);
+      (b) stochastic MIP seed 0 (1 run, ~1 GPU-h): does injected noise lift the deterministic prior off 0?
+      (c) an alpha check for flow (1 and 10, 2 runs) since 3 was carried over from the medium maze.
 - [x] Stochastic MIP with t*=0.75 on scene, 3 seeds (`results/smip_t075/`): 0.36 +- 0.05, below MIP (0.43)
       and t*=0.9 stochastic (0.58). Deployed spread halved to 0.015 (t*=0.9: 0.038): a second step trained
       on 0.25 z denoises harder, so more input noise gives less output noise. Success tracks the deployed

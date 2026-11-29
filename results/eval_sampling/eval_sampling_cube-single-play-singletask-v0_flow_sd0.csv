@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+cube-single-play-singletask-v0,flow,300.0,0,200000,stochastic,50,0.94,-96.26,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,200000,zero,50,0.82,-85.8,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,200000,mean,50,0.96,-71.82,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,400000,stochastic,50,0.98,-72.68,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,400000,zero,50,0.96,-64.88,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,400000,mean,50,1.0,-60.86,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,600000,stochastic,50,0.98,-73.28,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,600000,zero,50,1.0,-62.62,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,600000,mean,50,0.96,-73.08,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,800000,stochastic,50,0.98,-83.08,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,800000,zero,50,0.92,-72.74,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,800000,mean,50,0.96,-71.48,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,1000000,stochastic,50,1.0,-62.7,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,1000000,zero,50,0.96,-64.66,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758
+cube-single-play-singletask-v0,flow,300.0,0,1000000,mean,50,0.94,-71.22,/vol/exp/fql/midway/cube-single-play-singletask-v0/flow/sd000_20261117_041758

@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+cube-single-play-singletask-v0,mip,300.0,0,200000,stochastic,50,0.98,-71.34,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,200000,noise0.05,50,0.96,-75.14,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,200000,noise0.1,50,0.92,-92.04,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,400000,stochastic,50,0.94,-77.42,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,400000,noise0.05,50,0.92,-87.8,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,400000,noise0.1,50,0.9,-103.36,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,600000,stochastic,50,0.96,-72.02,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,600000,noise0.05,50,0.98,-74.06,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,600000,noise0.1,50,0.98,-86.68,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,800000,stochastic,50,0.96,-79.62,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,800000,noise0.05,50,0.94,-83.22,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,800000,noise0.1,50,0.96,-92.48,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,1000000,stochastic,50,1.0,-60.04,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,1000000,noise0.05,50,0.98,-69.54,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758
+cube-single-play-singletask-v0,mip,300.0,0,1000000,noise0.1,50,0.98,-73.28,/vol/exp/fql/midway/cube-single-play-singletask-v0/mip/sd000_20261117_041758

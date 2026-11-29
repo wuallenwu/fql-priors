@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,200000,stochastic,50,0.62,-584.66,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,200000,noise0.25,50,0.64,-620.64,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,200000,noise0.5,50,0.86,-686.72,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,400000,stochastic,50,0.88,-418.34,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,400000,noise0.25,50,0.84,-479.96,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,400000,noise0.5,50,0.92,-591.48,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,600000,stochastic,50,0.82,-471.54,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,600000,noise0.25,50,0.78,-559.02,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,600000,noise0.5,50,0.96,-605.1,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,800000,stochastic,50,0.86,-448.24,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,800000,noise0.25,50,1.0,-493.38,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,800000,noise0.5,50,0.94,-654.08,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,1000000,stochastic,50,0.7,-528.38,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,1000000,noise0.25,50,1.0,-424.36,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309
+pointmaze-medium-navigate-singletask-v0,regression,10.0,0,1000000,noise0.5,50,0.98,-615.6,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/regression/sd000_20261129_075309

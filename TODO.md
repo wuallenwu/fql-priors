@@ -122,10 +122,20 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       Story for the report: the prior acts through two channels, (i) the stochasticity it hands the
       deployed one-step policy, which explains scene, and (ii) the regularization target it gives
       during training, which explains antmaze. Neither is "modeling the data distribution".
-- [ ] Option 2 (flow prior, distill toward z=0 only) on antmaze would confirm channel (ii) directly:
-      if it matches MIP / regression there, the spread of the training target is the cause. 3 seeds,
-      ~3.5 GPU-h. Needs a yes. (On scene the same arm should drop to the MIP level, which the z=0 eval
-      already predicts.)
+- [x] Option 2 (flow prior, distill toward z=0 only; `--agent.distill_z=zero`) on antmaze, 3 seeds
+      (`results/flowdet/`): last-3 success 0.94 +- 0.01 vs flow 0.74, MIP 0.90, regression 0.93.
+      Channel (ii) confirmed: with one target per state the flow prior is as good as the deterministic
+      priors, so flow's antmaze deficit is entirely the spread of its distillation target. Scene arm of
+      the same experiment still running (prediction: drops to ~0.43).
+- [x] Cube sampling-mode eval, 3 seeds: no effect in either direction (flow 0.97 / 0.94 / 0.97; MIP
+      0.94 -> 0.93; regression 0.88 -> 0.90). The tie case is insensitive to deployment stochasticity.
+- [x] Pointmaze sampling-mode eval on the alpha=10 checkpoints, seed 0: flow 0.41 -> 0.09 (z=0) /
+      0.06 (mean-z), so flow@10's failure was not its spread; MIP 0.60 -> 0.94 and regression
+      0.78 -> 0.93 with noise 0.5 (= the dataset's action spread). Deployment noise turns the bistable
+      deterministic priors into near-perfect policies on the multimodal dataset.
+      Mechanism table now covers 4 envs (`results/eval_sampling/mechanism.png`): stochasticity helps
+      on scene and pointmaze, is irrelevant on cube and antmaze; the training-target spread hurts on
+      antmaze (option 2) and is irrelevant on cube.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+cube-single-play-singletask-v0,regression,300.0,1,200000,stochastic,50,0.98,-73.4,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,200000,noise0.05,50,0.92,-87.76,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,200000,noise0.1,50,0.96,-95.0,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,400000,stochastic,50,0.9,-83.74,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,400000,noise0.05,50,0.88,-88.74,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,400000,noise0.1,50,0.92,-89.96,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,600000,stochastic,50,0.92,-86.04,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,600000,noise0.05,50,0.94,-88.64,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,600000,noise0.1,50,0.94,-88.02,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,800000,stochastic,50,0.88,-90.88,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,800000,noise0.05,50,0.8,-103.0,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,800000,noise0.1,50,0.88,-95.3,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,1000000,stochastic,50,0.88,-89.34,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,1000000,noise0.05,50,0.94,-85.98,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721
+cube-single-play-singletask-v0,regression,300.0,1,1000000,noise0.1,50,0.94,-93.34,/vol/exp/fql/midway/cube-single-play-singletask-v0/regression/sd001_20261117_070721

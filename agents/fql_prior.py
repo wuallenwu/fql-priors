@@ -81,9 +81,12 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
                 pred_1 = prior(batch['observations'], x_t, jnp.full((batch_size, 1), t_star), params=grad_params)
                 bc_flow_loss = bc_flow_loss + jnp.mean((pred_1 - x_1) ** 2)
 
-        # Distillation loss.
+        # Distillation loss. distill_z='zero' distills toward the prior's z=0 output only (one target per
+        # state, like MIP / regression), so the one-step policy is also trained and deployed at z=0.
         rng, noise_rng = jax.random.split(rng)
         noises = jax.random.normal(noise_rng, (batch_size, action_dim))
+        if self.config['distill_z'] == 'zero':
+            noises = jnp.zeros_like(noises)
         target_flow_actions = self.compute_flow_actions(batch['observations'], noises=noises)
         actor_actions = self.network.select('actor_onestep_flow')(batch['observations'], noises, params=grad_params)
         distill_loss = jnp.mean((actor_actions - target_flow_actions) ** 2)
@@ -183,6 +186,8 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
                 self.config['action_dim'],
             ),
         )
+        if self.config['distill_z'] == 'zero':
+            noises = jnp.zeros_like(noises)
         actions = self.network.select('actor_onestep_flow')(observations, noises)
         actions = jnp.clip(actions, -1, 1)
         return actions
@@ -308,6 +313,7 @@ def get_config():
             flow_steps=10,  # Number of flow steps.
             prior='flow',  # Behavior prior: 'flow', 'mip', or 'regression'.
             mip_t=0.9,  # MIP's t* (second-step time).
+            distill_z='random',  # Noise for distillation / deployment: 'random' (FQL default) or 'zero'.
             normalize_q_loss=False,  # Whether to normalize the Q loss.
             encoder=ml_collections.config_dict.placeholder(str),  # Visual encoder name (None, 'impala_small', etc.).
         )

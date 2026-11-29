@@ -59,12 +59,32 @@ Status as of Sun Nov 16: repo = unmodified FQL (verified identical to upstream e
 - [ ] Fold in Kshitiz's reply if it arrives; otherwise note the regression-baseline interpretation
       is our assumption.
 
-## Post-midway
+## Post-midway (feedback received Nov 29: 20/20)
 
-- [ ] Per-prior alpha sweep within one env (the clean "how tightly is the policy held" test).
-- [ ] More seeds where gaps look real.
-- [ ] Action-support analysis: Q of sampled vs. dataset actions; perturbed / low-coverage states.
-- [ ] Stretch: multimodality dial dataset; wall-clock comparison; MIP with vs. without noise.
+TA comment: plain regression inside FQL is the intended baseline (confirmed); the scene-play
+early-success-then-decline is interesting; rollout-state analysis "makes sense here".
+Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
+
+- [x] Per-prior alpha sweep (done before midway; ranking unchanged).
+- [x] Training-log diagnostics, scene + antmaze (`analysis/plot_diag.py midway <envs>`,
+      `results/midway/<env>_diag.png`). Critic Q on data, Q(one-step) - Q(data), TD loss, held-out
+      one-step MSE and distill loss are all near-identical across priors on both envs while eval
+      success diverges. So the scene decline (and the antmaze flow deficit) is invisible at dataset
+      states; only held-out MSE differs (flow higher, since it samples a spread), as expected.
+- [x] Dataset multimodality, scene + antmaze (`analysis/multimodality.py`, `results/multimodality/`;
+      datasets downloaded to a scratch dir, not in the repo). k=10 nearest training states per
+      held-out state. Local action std / global std: scene 0.37, antmaze 0.39. Centroid gap (neighbor
+      mean to nearest neighbor action, / NN spacing; >1 means the mean lies between clusters):
+      scene 0.81 (2% of states > 2), antmaze 0.66 (0%), single-Gaussian null 0.61-0.62. Same picture
+      at k=5 and k=20. Read: antmaze is unimodal at the single-step level; scene is mostly unimodal
+      with a small multimodal tail. Not the large difference the hypothesis assumed.
+- [ ] Rollout-state action support on scene (TA-endorsed): collect states visited by each checkpoint's
+      one-step policy during eval rollouts, rerun `analysis/action_support.py` metrics at those states,
+      compare the 300k (peak) vs 1M (declined) checkpoints for MIP / regression. ~1 GPU-h; needs a yes.
+- [ ] Perturbed-state analysis (noise-perturbed validation states), same script, if time allows.
+- [ ] Optional: add cube-single to `multimodality.py` as the unimodal control (another ~250 MB download).
+- [ ] Extra seeds on scene only (6 runs, ~8 GPU-h), decide after the rollout-state result.
+- [ ] Dropped for time: multimodality dial dataset; new tasks; wall-clock comparison; MIP w/o noise.
 
 ## Housekeeping
 

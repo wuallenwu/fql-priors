@@ -3,7 +3,7 @@
     python analysis/plot_curves.py pointmaze --out results/pointmaze/curves.png
     python analysis/plot_curves.py midway flowdet smip --envs scene-play-singletask-v0 --out results/smip/scene.png
 
-A configuration = (prior, distill_z, mip_sample_noise, alpha); seeds of the same configuration are averaged
+A configuration = (prior, distill_z, mip_sample_noise, mip_t, alpha); seeds of the same configuration are averaged
 (line = mean, band = std, n in the legend). Unlike plot_eval.py this never averages across alphas or variants.
 """
 
@@ -38,6 +38,8 @@ for group in args.groups:
             label += ' (z=0 distill)'
         if a.get('mip_sample_noise', False):
             label += ' (stochastic)'
+        if a['prior'] == 'mip' and a.get('mip_t', 0.9) != 0.9:
+            label += f' t*={a["mip_t"]:g}'
         label += f' α={a["alpha"]:g}'
         with open(f'{dirpath}/eval.csv') as f:
             rows = [(int(r['step']), float(r['evaluation/success'])) for r in csv.DictReader(f)]

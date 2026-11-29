@@ -169,10 +169,16 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       alpha=1 is bistable (7/20 zeros); alpha=10 was the 0.31 arm. The alpha=10 pointmaze result was a
       constraint artifact. On the one genuinely multimodal dataset, a flow prior at a sane alpha is
       perfect while keeping its stochasticity, and the deterministic priors at alpha=10 were bistable.
-- [ ] Pointmaze alpha=3 set, launched by Daniel Nov 29 11:51-12:06 (mip + regression seed 0, flow
-      seeds 1-2; see EXPERIMENTS.md): results pending, then fetch into `results/pointmaze/` and replot
-      `results/pointmaze/curves.png`. The first regression launch crashed on wandb's 64-char tag limit
-      (fixed in the Modal shim). Then MIP / regression seeds 1-2 at alpha=3 if sane (4 runs, needs a yes).
+- [x] Pointmaze alpha=3 set (mip + regression seed 0, flow seeds 0-2; `results/pointmaze/curves.png`):
+      flow 1.00 +- 0.00 last-3, 1.00 at 56 of 57 evals from 100k, one-step spread 0.47-0.49 (fully
+      stochastic). MIP 1.00 and regression 0.98 last-3 while deterministic (spread 0.005), so a fairly
+      tuned deterministic prior also solves the multimodal dataset; but they collapse to exact 0.00 at
+      1 / 3 of 19 evals (mean over evals 0.88 / 0.79 vs 1.00): the committed one-step policy picks the
+      wrong heading everywhere, intermittently. Endpoint tie, reliability gap. Consistent with the
+      mechanism story: deployed-policy stochasticity, not distribution modeling per se; the stochastic
+      MIP pointmaze runs (in flight) test whether injected noise removes the collapses.
+- [ ] MIP / regression seeds 1-2 at alpha=3 on pointmaze (4 runs, ~3 GPU-h) to put error bars on the
+      collapse rate. Needs a yes.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.

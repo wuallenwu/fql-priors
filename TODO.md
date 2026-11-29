@@ -168,7 +168,13 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.
-- [ ] Perturbed-state analysis (noise-perturbed validation states), same script, if time allows.
+- [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
+      3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
+      carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than
+      MIP / regression as states go off-support (scene at std 2: 1.96 vs 1.40 / 1.37; antmaze 2.27 vs
+      2.09 / 2.14), and the gap widens with perturbation. One-step policies drift less and are nearly
+      tied. Caveat: flow's distance includes its sampling spread (0.02 of the gap at std 0). Report as
+      "no on-manifold advantage for the flow prior in RL".
 - [ ] Extra seeds on scene only (6 runs, ~8 GPU-h), decide after the rollout-state result.
 - [ ] Dropped for time: multimodality dial dataset; new tasks; wall-clock comparison; MIP w/o noise.
 

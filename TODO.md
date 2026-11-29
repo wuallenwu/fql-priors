@@ -89,6 +89,26 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       minority that the mean hides.
 - [x] cube-single added to `multimodality.py` (centroid gap: scene 0.81 > cube 0.73 > antmaze 0.66,
       null 0.61). Cube does not cleanly separate from scene.
+- [x] Checked how the two reference papers measured multimodality. FQL: not measured at all (one
+      sentence asserting manipulation data is "highly multimodal"; ablations cover alpha, Q agg, flow
+      steps, time distribution only). Much Ado Sec. 3.2: (A) t-SNE of sampled actions at hand-picked
+      ambiguous states, (B) evaluate the flow policy with z=0 / z~N(0,I) / mean over 64 z, (C) retrain
+      on a dataset re-collected with a deterministic (z=0) flow expert. Their explanation for the
+      absence of state-level multimodality (high-dim observations resolve the ambiguity) matches our
+      k-NN result on cube / scene / antmaze.
+- [ ] Evidence B inside FQL (`analysis/eval_sampling.py`): scene flow checkpoints 200k..1M evaluated
+      with z stochastic / zero / mean(32 z), 50 episodes each, one Modal job per seed. Running.
+- [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
+      midway datasets is multimodal at the state level, so the hypothesis was never tested where it
+      bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std
+      0.79 (vs 0.33-0.39), centroid gap 0.98 with 7.4% of states > 2 (vs <= 2%); added to
+      `results/multimodality/`. FQL published no pointmaze hyperparameters; smoke test uses
+      antmaze's navigation flags (alpha=10, q_agg=min).
+- [ ] If the smoke test is healthy: pointmaze-medium-navigate, 3 priors x 3 seeds, 1M steps
+      (~6 GPU-h est.), as the one experiment in the multimodal regime. Needs a yes. Alpha is a guess
+      (10); a small alpha sweep on seed 0 may be needed first.
+- [ ] Option 2 (flow prior, deterministic z=0 distillation) on scene, 3 seeds (~4.5 GPU-h), if we want
+      to pin the mechanism. Needs a yes.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.
       successful episodes), or where in the episode the one-step policy's action first leaves the
       k-NN action set. Needs saving per-episode rows in `action_support.py`.

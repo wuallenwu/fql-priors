@@ -154,8 +154,9 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       0.005 -> collapses to 0, 0.11 -> dips, 0.48 -> perfect at every eval. Deployment stochasticity again.
 - [x] Multimodality of pointmaze-large / giant-navigate (`results/multimodality/`): centroid gap 1.03 / 1.02
       with 7.9% / 9.6% of states > 2, local/global action std 0.80 / 0.79, i.e. the same hidden-goal
-      multimodality as medium (0.98, 7.4%) on a harder maze. Candidate for a multimodal test that is not
-      at the ceiling: pointmaze-large-navigate at alpha 3, 3 priors x seed 0 first (needs a yes).
+      multimodality as medium (0.98, 7.4%) on a harder maze.
+- [ ] pointmaze-large-navigate at alpha 3, 3 priors x seed 0 (launched 13:50, see EXPERIMENTS.md): pending.
+      Then seeds 1-2 (6 runs, ~6 GPU-h, needs a yes) if seed 0 is sane and below the ceiling.
 - [ ] Stochastic MIP with t*=0.75 on scene, 3 seeds (`smip_t075/`, launched 12:22): pending. Question:
       does a larger injected noise close the rest of the scene gap (0.58 -> 0.77) or get contracted away?
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three

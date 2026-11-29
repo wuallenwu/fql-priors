@@ -159,9 +159,9 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       and strongly separated. Flow mean over evals 0.14 (best 0.38, nonzero at 16/19 evals, spread 0.50);
       MIP 0.03 (0.60 once, else 0.00); regression 0.00 everywhere. The hypothesis ordering holds where the
       endpoint is not saturated, but all arms are low, alpha 3 is untested here, and it is one seed.
-- [ ] pointmaze-large follow-ups (need a yes): (a) seeds 1-2 for the 3 priors (6 runs, ~5 GPU-h);
-      (b) stochastic MIP seed 0 (1 run, ~1 GPU-h): does injected noise lift the deterministic prior off 0?
-      (c) an alpha check for flow (1 and 10, 2 runs) since 3 was carried over from the medium maze.
+- [ ] pointmaze-large follow-ups, launched Nov 29 15:12 (see EXPERIMENTS.md): seeds 1-2 for the 3 priors and
+      stochastic MIP seed 0. Pending. The flow alpha check (1 and 10) is skipped for now, by decision; revisit
+      only if the flow seeds disagree.
 - [x] Stochastic MIP with t*=0.75 on scene, 3 seeds (`results/smip_t075/`): 0.36 +- 0.05, below MIP (0.43)
       and t*=0.9 stochastic (0.58). Deployed spread halved to 0.015 (t*=0.9: 0.038): a second step trained
       on 0.25 z denoises harder, so more input noise gives less output noise. Success tracks the deployed

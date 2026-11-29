@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+scene-play-singletask-v0,mip,300.0,1,200000,stochastic,50,0.44,-863.9,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,200000,noise0.05,50,0.62,-813.24,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,200000,noise0.1,50,0.7,-815.9,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,400000,stochastic,50,0.46,-957.24,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,400000,noise0.05,50,0.58,-1003.12,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,400000,noise0.1,50,0.62,-915.42,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,600000,stochastic,50,0.22,-1168.12,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,600000,noise0.05,50,0.46,-1135.12,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,600000,noise0.1,50,0.58,-989.54,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,800000,stochastic,50,0.34,-1123.12,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,800000,noise0.05,50,0.52,-1023.64,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,800000,noise0.1,50,0.56,-914.52,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,1000000,stochastic,50,0.48,-1059.8,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,1000000,noise0.05,50,0.56,-974.92,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241
+scene-play-singletask-v0,mip,300.0,1,1000000,noise0.1,50,0.62,-942.32,/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd001_20261117_080241

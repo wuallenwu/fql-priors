@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+scene-play-singletask-v0,regression,300.0,0,200000,stochastic,50,0.8,-671.24,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,200000,noise0.05,50,0.92,-589.12,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,200000,noise0.1,50,0.94,-575.5,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,400000,stochastic,50,0.6,-824.36,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,400000,noise0.05,50,0.7,-782.76,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,400000,noise0.1,50,0.76,-782.72,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,600000,stochastic,50,0.46,-939.72,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,600000,noise0.05,50,0.58,-898.9,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,600000,noise0.1,50,0.56,-964.46,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,800000,stochastic,50,0.64,-848.38,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,800000,noise0.05,50,0.72,-812.64,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,800000,noise0.1,50,0.88,-770.16,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,1000000,stochastic,50,0.48,-1025.62,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,1000000,noise0.05,50,0.7,-810.64,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227
+scene-play-singletask-v0,regression,300.0,0,1000000,noise0.1,50,0.76,-815.44,/vol/exp/fql/midway/scene-play-singletask-v0/regression/sd000_20261117_050227

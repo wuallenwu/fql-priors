@@ -103,10 +103,21 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       So, unlike BC (Much Ado), FQL's flow-distilled one-step policy needs its sampling at deployment.
       First mechanism-level signal: part of flow's scene advantage may be deployment-time
       stochasticity (MIP / regression one-step spread is ~0.004 vs flow's ~0.06).
-- [ ] Direct test of that: evaluate the MIP and regression scene checkpoints with Gaussian action noise
-      at deployment (`--modes stochastic,noise0.05,noise0.1`, bracketing flow's spread). If success
-      recovers toward flow's, deployment stochasticity is the mechanism; if not, the benefit is in
-      training (distillation toward spread-out targets). ~1 GPU-h (6 jobs). Needs a yes.
+- [x] Direct test of that: MIP and regression scene checkpoints evaluated with Gaussian action noise at
+      deployment (`--modes stochastic,noise0.05,noise0.1`; `results/eval_sampling/`). Mean success
+      over checkpoints 200k..1M, 3 seeds: MIP 0.42 -> 0.59 -> 0.71, regression 0.54 -> 0.69 -> 0.77,
+      vs flow stochastic 0.77. So deployment-time stochasticity recovers most or all of the scene gap.
+      Combined with flow at z=0 / mean-z dropping to the MIP / regression range, the mechanism on
+      scene is: FQL's flow arm wins because its deployed one-step policy is stochastic, not because
+      the prior models the data distribution (the data is unimodal) and not because of a better
+      regularization target during training. Caveat: noise 0.1 exceeds flow's spread (~0.06); 0.05
+      already recovers about half the gap. Report this as the central finding.
+- [ ] For the report: one combined figure (flow stochastic / zero / mean; MIP and regression
+      stochastic / +0.05 / +0.1) from the three `results/eval_sampling/*.png` panels.
+- [ ] Open question worth one sentence: why does stochasticity help on scene (long-horizon, stuck
+      states?) but not on antmaze, where flow's stochastic policy loses to the deterministic priors.
+      The same noise eval on antmaze MIP / regression (expect no gain or a loss) and antmaze flow at
+      z=0 (expect no loss or a gain) would close it. ~2 GPU-h. Needs a yes.
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

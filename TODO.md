@@ -114,10 +114,18 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       already recovers about half the gap. Report this as the central finding.
 - [ ] For the report: one combined figure (flow stochastic / zero / mean; MIP and regression
       stochastic / +0.05 / +0.1) from the three `results/eval_sampling/*.png` panels.
-- [ ] Open question worth one sentence: why does stochasticity help on scene (long-horizon, stuck
-      states?) but not on antmaze, where flow's stochastic policy loses to the deterministic priors.
-      The same noise eval on antmaze MIP / regression (expect no gain or a loss) and antmaze flow at
-      z=0 (expect no loss or a gain) would close it. ~2 GPU-h. Needs a yes.
+- [x] Antmaze mirror test (`results/eval_sampling/*antmaze*`, 3 seeds): action noise on MIP /
+      regression has no effect (0.92 -> 0.91, 0.87 -> 0.87); flow at z=0 / mean-z is 0.61 / 0.62 vs
+      0.74 stochastic averaged over checkpoints but equal at 1M (0.81 / 0.80 / 0.79). So on antmaze
+      deployment stochasticity is irrelevant in both directions, and flow's deficit (0.74 vs 0.92) is
+      a training-time effect of distilling toward a spread-out flow target (spread 0.14) at alpha=10.
+      Story for the report: the prior acts through two channels, (i) the stochasticity it hands the
+      deployed one-step policy, which explains scene, and (ii) the regularization target it gives
+      during training, which explains antmaze. Neither is "modeling the data distribution".
+- [ ] Option 2 (flow prior, distill toward z=0 only) on antmaze would confirm channel (ii) directly:
+      if it matches MIP / regression there, the spread of the training target is the cause. 3 seeds,
+      ~3.5 GPU-h. Needs a yes. (On scene the same arm should drop to the MIP level, which the z=0 eval
+      already predicts.)
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

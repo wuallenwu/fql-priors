@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+antmaze-large-navigate-singletask-v0,mip,10.0,2,200000,stochastic,50,0.96,-591.74,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,200000,noise0.1,50,0.94,-590.86,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,200000,noise0.15,50,0.94,-618.34,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,400000,stochastic,50,0.78,-690.52,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,400000,noise0.1,50,0.78,-713.18,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,400000,noise0.15,50,0.74,-720.28,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,600000,stochastic,50,0.88,-622.7,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,600000,noise0.1,50,0.84,-605.0,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,600000,noise0.15,50,0.94,-626.14,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,800000,stochastic,50,0.84,-611.26,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,800000,noise0.1,50,0.88,-597.6,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,800000,noise0.15,50,0.84,-639.46,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,1000000,stochastic,50,0.84,-649.58,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,1000000,noise0.1,50,0.92,-652.86,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724
+antmaze-large-navigate-singletask-v0,mip,10.0,2,1000000,noise0.15,50,0.86,-686.84,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/mip/sd002_20261117_070724

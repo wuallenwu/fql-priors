@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+antmaze-large-navigate-singletask-v0,flow,10.0,2,200000,stochastic,50,0.68,-815.8,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,200000,zero,50,0.6,-826.16,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,200000,mean,50,0.64,-812.74,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,400000,stochastic,50,0.5,-870.9,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,400000,zero,50,0.26,-932.24,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,400000,mean,50,0.26,-936.48,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,600000,stochastic,50,0.52,-824.6,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,600000,zero,50,0.3,-911.8,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,600000,mean,50,0.26,-936.72,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,800000,stochastic,50,0.72,-803.9,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,800000,zero,50,0.34,-902.06,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,800000,mean,50,0.3,-915.44,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,1000000,stochastic,50,0.72,-734.3,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,1000000,zero,50,0.84,-696.26,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721
+antmaze-large-navigate-singletask-v0,flow,10.0,2,1000000,mean,50,0.74,-774.46,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/flow/sd002_20261117_070721

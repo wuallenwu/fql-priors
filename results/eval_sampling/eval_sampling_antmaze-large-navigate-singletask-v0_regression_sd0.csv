@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+antmaze-large-navigate-singletask-v0,regression,10.0,0,200000,stochastic,50,0.78,-753.84,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,200000,noise0.1,50,0.82,-730.44,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,200000,noise0.15,50,0.82,-735.54,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,400000,stochastic,50,0.86,-615.94,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,400000,noise0.1,50,0.84,-648.14,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,400000,noise0.15,50,0.9,-616.94,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,600000,stochastic,50,0.96,-571.34,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,600000,noise0.1,50,0.92,-621.38,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,600000,noise0.15,50,0.82,-670.04,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,800000,stochastic,50,0.96,-546.2,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,800000,noise0.1,50,0.96,-533.12,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,800000,noise0.15,50,0.92,-587.98,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,1000000,stochastic,50,0.86,-552.36,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,1000000,noise0.1,50,0.86,-585.68,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225
+antmaze-large-navigate-singletask-v0,regression,10.0,0,1000000,noise0.15,50,0.88,-583.28,/vol/exp/fql/midway/antmaze-large-navigate-singletask-v0/regression/sd000_20261117_050225

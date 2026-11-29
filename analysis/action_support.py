@@ -86,7 +86,8 @@ for env_name, env_runs in by_env.items():
         # Off-support states (Much Ado's off-manifold test): perturb each held-out state in standardized
         # observation space. The dataset action no longer applies, so q_data / data_dist use the action
         # at the nearest training state, as in rollout mode.
-        obs_sd = np.asarray(train['observations']).std(0) + 1e-6
+        # jnp std, as in knn_actions: numpy's float32 .std() is off by up to 70x on cube's tiny-variance dims.
+        obs_sd = jnp.asarray(train['observations']).std(0) + 1e-6
         val_obs = val_obs + args.perturb_std * obs_sd * rng.standard_normal(val_obs.shape).astype(np.float32)
     val_nb, val_state_dist = knn_actions(train, val_obs, args.k)
     if args.perturb_std > 0:

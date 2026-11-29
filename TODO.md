@@ -211,8 +211,12 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       this is a property of deployment determinism, not the prior. Answers "when is stochasticity needed":
       when a deterministic closed loop can reach a fixed point (quasi-static manipulation, maze walls) and
       the dynamics do not perturb it for you (antmaze's do; cube rarely reaches one).
-- [ ] Stall analysis on pointmaze-large (launched Nov 29 17:48, 3 jobs, see EXPERIMENTS.md): do the deterministic
-      arms fail by stalling at walls while flow's failures are wandering, and does 0.5 action noise lift them? Pending.
+- [x] Stall analysis on pointmaze-large (`results/stuck/stuck_pointmaze-large.png`, 300 episodes per config): the maze
+      collapses are stalls. Deterministic policies (mip, regression as trained, flow at z=0) stall on 43-64% of
+      failed-episode steps with longest stalls of 387-616 of 1000 and hit exactly 0 at 10-15 of 15 seed x checkpoint
+      evals; sampled or jittered ones stall 24-26% (~60 steps) with 0-1 zero evals. 0.5 action noise at deployment
+      lifts mip / regression to 0.33 / 0.21, at or above flow's 0.19 under the same protocol: unstructured noise on a
+      committed heading does at least as well as flow's learned spread on this maze (eval-time; `nmip` tests it in training).
 - [ ] Experiments 1-2 (Nov 29 18:06, see EXPERIMENTS.md): spread-matched MIP (`mip_noise_std` = flow's one-step
       spread: 0.5 on pointmaze-large, 0.06 on scene), 3 seeds each; stochastic MIP seeds 1-2 on pointmaze-large.
       All three batches launched (scene at 18:11). Pending.

@@ -215,7 +215,7 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       arms fail by stalling at walls while flow's failures are wandering, and does 0.5 action noise lift them? Pending.
 - [ ] Experiments 1-2 (Nov 29 18:06, see EXPERIMENTS.md): spread-matched MIP (`mip_noise_std` = flow's one-step
       spread: 0.5 on pointmaze-large, 0.06 on scene), 3 seeds each; stochastic MIP seeds 1-2 on pointmaze-large.
-      Pointmaze-large batches launched; scene batch waits for its smoke. Pending.
+      All three batches launched (scene at 18:11). Pending.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

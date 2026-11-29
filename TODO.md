@@ -124,9 +124,19 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       0.79 (vs 0.33-0.39), centroid gap 0.98 with 7.4% of states > 2 (vs <= 2%); added to
       `results/multimodality/`. FQL published no pointmaze hyperparameters; smoke test uses
       antmaze's navigation flags (alpha=10, q_agg=min).
-- [ ] If the smoke test is healthy: pointmaze-medium-navigate, 3 priors x 3 seeds, 1M steps
-      (~6 GPU-h est.), as the one experiment in the multimodal regime. Needs a yes. Alpha is a guess
-      (10); a small alpha sweep on seed 0 may be needed first.
+- [x] pointmaze-medium-navigate seed 0, 3 priors, 1M steps, alpha=10 / q_agg=min borrowed from antmaze
+      (`results/pointmaze/`). Hypothesis prediction fails: flow is the worst arm (last-3 0.31, best
+      0.76) and its one-step spread (0.51) equals the dataset's local action std, i.e. the deployed
+      policy inherits the random-goal headings. MIP / regression reach 0.8-1.0 but are bistable
+      (evals alternate with exact 0.00: one committed heading per state, right or wrong everywhere).
+      Reading: on genuinely multimodal data, a flow prior under FQL's distillation hands the one-step
+      policy too much stochasticity at this alpha; the deterministic priors commit to one mode and the
+      critic sometimes picks the right one. Consistent with the scene mechanism (stochasticity is the
+      lever) but in the opposite direction. One seed, alpha untuned: do not over-read.
+- [ ] Pointmaze follow-ups (need a yes): (a) flow at alpha 1 and 3, seed 0 (~1.6 GPU-h), since
+      flow plausibly needs a looser constraint here; (b) seeds 1-2 for all three at whatever alpha
+      (~5 GPU-h); (c) the same z=0 / noise eval on pointmaze checkpoints (~1 GPU-h), which would
+      show whether flow's loss here is the stochasticity itself.
 - [ ] Option 2 (flow prior, deterministic z=0 distillation) on scene, 3 seeds (~4.5 GPU-h), if we want
       to pin the mechanism. Needs a yes.
 - [ ] Possible follow-up for the decline: per-episode breakdown (state_dist / Q gap for failed vs.

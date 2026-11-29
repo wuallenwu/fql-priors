@@ -146,9 +146,14 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       there, and a spread of 0.08 at alpha=10 does not). Positive but partial; a larger (1 - t*) or
       deployment noise (0.1 recovered the full gap in the eval) is the next knob. Figures:
       `results/smip/<env>.png`.
-- [ ] Stochastic MIP extensions (approved Nov 29, launched 12:16-12:22, see EXPERIMENTS.md): cube at the
-      published alpha and pointmaze at alpha 3 (3 seeds each, `smip/`), and scene with t*=0.75 (3 seeds,
-      `smip_t075/`). Results pending; then `analysis/plot_curves.py` needs a label for mip_t != 0.9.
+- [x] Stochastic MIP on cube (published alpha) and pointmaze (alpha 3), 3 seeds each (`results/smip/`):
+      cube last-3 0.98 +- 0.02 vs MIP 0.89 (checkpoint averages 0.96 vs 0.94: a small positive, inside the
+      tie band). Pointmaze: no exact-0.00 eval in 60 (deterministic MIP 1 / 19, regression 3 / 19), mean
+      over evals 0.96 (MIP 0.88, regression 0.79, flow 1.00), occasional partial dips remain, spread 0.11
+      vs flow 0.48. Reliability on the multimodal dataset tracks the deployed policy's spread:
+      0.005 -> collapses to 0, 0.11 -> dips, 0.48 -> perfect at every eval. Deployment stochasticity again.
+- [ ] Stochastic MIP with t*=0.75 on scene, 3 seeds (`smip_t075/`, launched 12:22): pending. Question:
+      does a larger injected noise close the rest of the scene gap (0.58 -> 0.77) or get contracted away?
 - [x] Is our null result just a lack of multimodality? Yes in the sense that none of the three
       midway datasets is multimodal at the state level, so the hypothesis was never tested where it
       bites. `pointmaze-medium-navigate-v0` is: obs is 2-D position only, local/global action std

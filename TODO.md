@@ -217,11 +217,14 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       evals; sampled or jittered ones stall 24-26% (~60 steps) with 0-1 zero evals. 0.5 action noise at deployment
       lifts mip / regression to 0.33 / 0.21, at or above flow's 0.19 under the same protocol: unstructured noise on a
       committed heading does at least as well as flow's learned spread on this maze (eval-time; `nmip` tests it in training).
-- [ ] Experiments 1-2 (Nov 29 18:06, see EXPERIMENTS.md): spread-matched MIP (`mip_noise_std` = flow's one-step
-      spread: 0.5 on pointmaze-large, 0.06 on scene), 3 seeds each; stochastic MIP seeds 1-2 on pointmaze-large.
-      Pointmaze-large done (`results/pointmaze/curves_large.png`): spread-matched MIP ties flow, 0.14 +- 0.01 vs 0.13 +- 0.05
-      mean over evals with 4 vs 10 zero evals of 57, deployed spread 0.41 vs 0.50; stochastic MIP (t*=0.9, spread 0.10)
-      0.09 +- 0.02 with 32 / 57 zeros. Flow's maze advantage is its spread and nothing else. Scene pending.
+- [x] Experiments 1-2 (Nov 29 evening, see EXPERIMENTS.md). Spread-matched MIP (`--agent.mip_noise_std` = flow's
+      one-step spread: 0.5 on pointmaze-large, 0.06 on scene; `results/nmip/`), 3 seeds each. Pointmaze-large: ties
+      flow, 0.14 +- 0.01 vs 0.13 +- 0.05 mean over evals, 4 vs 10 zero evals of 57, spread 0.41 vs 0.50. Scene: 0.56
+      +- 0.07 last-3 vs flow 0.77, the stochastic-MIP level (0.58), with spread 0.051 vs flow's 0.060; isotropic noise
+      needs ~1.7x flow's average spread (0.1 at deployment: 0.71) to match flow there. Stochastic MIP seeds 1-2 on
+      pointmaze-large: 3-seed mean over evals 0.09 +- 0.02, 32 / 57 zeros, between MIP and flow as predicted.
+      Reading: flow's advantage is the spread it hands the deployed policy; on the maze any noise of that size does
+      the job, on scene flow's data-shaped spread is more efficient per unit than isotropic noise but not irreplaceable.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

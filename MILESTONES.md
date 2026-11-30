@@ -5,8 +5,8 @@ Team: Allen Wu, Daniel Guo. 10-703 final project. Question: how does the choice 
 explains the differences? Original hypothesis: distribution learning matters more in RL than in BC,
 so flow >= MIP >= regression on multimodal data and a near-tie on unimodal data.
 
-Status: all approved experiments are done, nothing is running on Modal, 86 training runs plus the
-analysis jobs, about 109 A10G GPU-hours (roughly $120 of the $500 team credit). Remaining work is
+Status: all approved experiments are done, nothing is running on Modal, 94 training runs plus the
+analysis jobs, about 120 A10G GPU-hours (roughly $130 of the $500 team credit). Remaining work is
 the video (Dec 1), poster (Dec 2/4) and final report (Dec 8). Full per-run record: `EXPERIMENTS.md`.
 
 ## 1. Timeline
@@ -20,6 +20,7 @@ the video (Dec 1), poster (Dec 2/4) and final report (Dec 8). Full per-run recor
 | Nov 29 (a.m.) | Mechanism work. Dataset multimodality measured (the midway datasets are not multimodal at the state level). Much Ado's "Evidence B" inside FQL: flow's one-step policy needs its sampling at deployment. Deployment-time action noise recovers the deterministic priors on scene. Antmaze mirror test, z=0 distillation arm, perturbed-state test. Two-channel explanation reached. |
 | Nov 29 (midday) | A genuinely multimodal dataset found (pointmaze-medium-navigate). Flow at the borrowed alpha 10 is the worst arm; at alpha 3 it is perfect at every eval. Fair alpha-3 comparison with 3 seeds: endpoint tie, reliability gap. Stochastic MIP method arm on 4 envs. |
 | Nov 29 (p.m.) | Stall analysis explains the scene decline and when stochasticity is needed. Pointmaze-large (same multimodality, harder): below the ceiling, 3 seeds, the hypothesized ordering holds. t*=0.75 negative with a measured reason. |
+| Nov 29 (evening) | Closing the gaps. Stall analysis on pointmaze-large: the maze collapses are stalls at walls, and 0.5 action noise on the deterministic checkpoints does at least as well as flow. Spread-matched MIP (deterministic MIP plus Gaussian noise of flow's size inside training): ties flow on the large maze, recovers 40% of the gap on scene. Stochastic MIP seeds 1-2 on the large maze. |
 
 ## 2. Results
 
@@ -117,20 +118,22 @@ pointmaze-medium, alpha 3, 3 seeds, 19 evals per seed from 100k:
 | MIP | 0.82 +- 0.14 | 0.89 | 2 / 57 | 33 / 57 | 0.005 |
 | regression | 0.83 +- 0.13 | 0.86 | 4 / 57 | 33 / 57 | 0.005 |
 
-pointmaze-large, alpha 3, 3 seeds (stochastic MIP 1 seed):
+pointmaze-large, alpha 3, 3 seeds per arm:
 
 | arm | last-3 | mean over evals | best eval | evals at exactly 0 | deployed spread |
 |---|---|---|---|---|---|
 | flow | 0.15 +- 0.04 | 0.13 +- 0.05 | 0.39 +- 0.11 | 10 / 57 | 0.50 |
-| stochastic MIP | 0.08 | 0.11 | 0.58 | 9 / 19 | 0.10 |
+| spread-matched MIP (noise 0.5) | 0.12 +- 0.02 | 0.14 +- 0.01 | 0.42 +- 0.09 | 4 / 57 | 0.41 |
+| stochastic MIP (t*=0.9) | 0.05 +- 0.04 | 0.09 +- 0.02 | 0.49 +- 0.13 | 32 / 57 | 0.10 |
 | MIP | 0.06 +- 0.09 | 0.04 +- 0.01 | 0.55 +- 0.05 | 53 / 57 | 0.004 |
 | regression | 0.00 +- 0.00 | 0.01 +- 0.01 | 0.20 +- 0.28 | 56 / 57 | 0.004 |
 
 - On medium every arm can reach 1.00; the difference is reliability. A deterministic one-step policy
   commits to one heading per state, and intermittently that heading is wrong everywhere.
-- On large, below the ceiling, the ordering flow > stochastic MIP > MIP > regression holds across seeds.
+- On large, below the ceiling, the ordering flow ~ spread-matched MIP > stochastic MIP > MIP > regression holds
+  across seeds.
   The deterministic priors' rare successes are isolated spikes of 0.5-0.6 followed by 0.
-- In both mazes the collapse rate is monotone in the deployed policy's spread (0.004 -> 0.10 -> 0.50).
+- In both mazes the collapse rate is monotone in the deployed policy's spread (0.004 -> 0.10 -> 0.41 -> 0.50).
 
 ### 2.6 Stochastic MIP: a method arm (`results/smip/`, `results/smip_t075/`)
 
@@ -143,13 +146,29 @@ and the distilled policy become stochastic at MIP's two-evaluation cost.
 | antmaze-large | 0.90 +- 0.04 | 0.90 | 0.74 | 0.072 / 0.138 |
 | cube-single | 0.98 +- 0.02 | 0.89 | 0.94 | 0.039 / 0.060 |
 | pointmaze-medium (mean over evals) | 0.96 | 0.89 | 1.00 | 0.11 / 0.48 |
-| pointmaze-large (mean over evals, 1 seed) | 0.11 | 0.04 | 0.13 | 0.10 / 0.50 |
+| pointmaze-large (mean over evals) | 0.09 +- 0.02 | 0.04 | 0.13 | 0.10 / 0.50 |
 
 Positive but partial: the second step contracts the noise it is fed, so it injects about two-thirds of
 flow's spread on scene and recovers a bit under half of flow's gain. t* = 0.75 (2.5x the input noise)
 made it worse (scene 0.36 +- 0.05, spread 0.015): a second step trained to remove more noise denoises
 harder. Success tracks the deployed spread (0.015 / 0.038 / 0.060 -> 0.36 / 0.58 / 0.77), but t* is the
 wrong knob; deployment-time noise is the direct one.
+
+### 2.6b Spread-matched MIP (`results/nmip/`)
+
+The direct test of "is it only the spread?": deterministic MIP with Gaussian noise of flow's measured one-step
+spread added to the sampler's output, so the distilled policy has flow's spread and the critic trains against it.
+
+| env | spread-matched MIP | flow | stochastic MIP (t*=0.9) | MIP | deployed spread, matched / flow |
+|---|---|---|---|---|---|
+| pointmaze-large (mean over evals) | 0.14 +- 0.01, 4 / 57 zero evals | 0.13 +- 0.05, 10 / 57 | 0.09 +- 0.02, 32 / 57 | 0.04, 53 / 57 | 0.41 / 0.50 |
+| scene-play (last-3) | 0.56 +- 0.07 | 0.77 +- 0.11 | 0.58 +- 0.14 | 0.43 +- 0.08 | 0.051 / 0.060 |
+
+On the maze it ties flow with fewer collapses: flow's advantage there is its spread and nothing else. On scene it
+recovers 40% of the gap, the same as stochastic MIP, although its spread (0.051) is above stochastic MIP's (0.038)
+and close to flow's (0.060); 0.1 of isotropic noise at deployment did reach flow's level (0.71). So on scene flow's
+data-shaped spread escapes stalls more efficiently than isotropic noise of the same average size, and isotropic
+noise has to be larger to match it.
 
 ### 2.7 When is stochasticity needed? Stall analysis (`results/stuck/`)
 
@@ -171,6 +190,22 @@ deployment determinism, not the prior. The scene decline is a growth of closed-l
 "when": when a deterministic closed loop can reach a fixed point (quasi-static manipulation, maze walls)
 and the dynamics do not perturb it for you (antmaze's do; cube rarely sticks).
 
+Pointmaze-large, same protocol (300 episodes per row; maze episodes are 1000 steps):
+
+| deployed policy | success | stalled steps in failed episodes | longest stall | evals at exactly 0 (of 15) |
+|---|---|---|---|---|
+| flow as trained | 0.19 | 26% | 63 | 0 |
+| flow at z=0 | 0.18 | 64% | 616 | 10 |
+| MIP as trained | 0.10 | 52% | 459 | 13 |
+| MIP + 0.5 noise | 0.33 | 24% | 61 | 0 |
+| regression as trained | 0.00 | 43% | 387 | 15 |
+| regression + 0.5 noise | 0.21 | 24% | 56 | 1 |
+
+The maze collapses are stalls: a deterministic policy that commits to a wrong heading pushes into a wall for
+hundreds of steps, so all 50 episodes fail; the same weights sampled or jittered are stuck for ~60 steps and never
+give a zero eval. Flow at z=0 collapses like the deterministic priors. Noise on the deterministic checkpoints does
+at least as well as flow's learned spread here.
+
 ### 2.8 Off-support states (`results/perturb/`)
 
 Much Ado's claim that iterative policies stay closer to the data manifold at unfamiliar states does not
@@ -181,22 +216,22 @@ less and are nearly tied.
 
 ## 3. What we can say
 
-1. **The original ordering holds on multimodal data.** On both pointmaze datasets flow > stochastic MIP >
-   MIP ~ regression, across seeds, in success and in reliability.
+1. **The original ordering holds on multimodal data.** On both pointmaze datasets flow ~ spread-matched MIP >
+   stochastic MIP > MIP ~ regression, across seeds, in success and in reliability.
 2. **The "near-tie on unimodal data" part failed, and we know why.** On scene flow wins by 0.33 although
    the data are unimodal; on antmaze the deterministic priors win by 0.16.
 3. **The prior acts through two channels, not through distribution modeling.** (i) The stochasticity it
    gives the deployed one-step policy: it prevents closed-loop stalls (scene) and wrong-heading commitment
    (pointmaze). (ii) The spread of its distillation target: it hurts at a tight alpha on antmaze.
-4. **Flow is the best prior in every setting we tested, but "flow is necessary" is not shown.** Injected
-   noise (stochastic MIP, or action noise at deployment) recovers most of flow's advantage. What the data
-   say is necessary is deployed stochasticity; flow supplies a lot of it for free. A stochastic MIP with
-   spread matched to flow's was not run.
+4. **Flow is not necessary; its spread is.** A deterministic MIP prior given flow's spread inside training ties
+   flow on the large maze (0.14 vs 0.13, fewer collapses). On scene the same arm recovers 40% of the gap at
+   matched average spread, while isotropic noise of 0.1 at deployment recovers nearly all of it: flow's
+   data-shaped spread is more efficient per unit than isotropic noise there, but not irreplaceable.
 5. **Much Ado's on-manifold argument for iterative policies does not carry over to RL priors.**
 
 Caveats to state in the report: published alpha for all priors on the midway envs (the sweep shows the
 ranking is robust to it); alpha 3 on pointmaze chosen from flow's check on medium and carried to large;
-stochastic MIP on large is one seed; pointmaze-large success is low for every arm.
+pointmaze-large success is low for every arm; the spread-matched arm matches flow's mean spread, not its shape.
 
 ## 4. Figures for the report
 
@@ -206,11 +241,13 @@ stochastic MIP on large is one seed; pointmaze-large success is low for every ar
 - `results/flowdet/*.png`: z=0 distillation arm.
 - `results/pointmaze/curves.png`, `results/pointmaze/curves_large.png`: the multimodal regime.
 - `results/smip/*.png`, `results/smip_t075/*.png`: stochastic MIP.
-- `results/stuck/stuck_scene.png`: stall analysis.
+- `results/nmip/scene-play-singletask-v0.png`, `results/pointmaze/curves_large.png`: spread-matched MIP.
+- `results/stuck/stuck_scene.png`, `results/stuck/stuck_pointmaze-large.png`: stall analysis.
 - `results/perturb/perturb.png`: off-support test.
 
 ## 5. Open, not approved
 
-- Stochastic MIP with deployed spread matched to flow's (the missing run for a "necessary" claim).
+- Spread-matched MIP on scene with noise 0.1 inside training: does isotropic noise match flow once it is large
+  enough, as the deployment-noise eval suggests?
 - Flow with fewer Euler steps at perturbed states (is the off-support drift compounding over the 10 steps?).
 - Extra scene seeds (6 runs, ~8 GPU-h).

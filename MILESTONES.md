@@ -102,7 +102,7 @@ Two channels, then: (i) the stochasticity the prior hands the deployed one-step 
 pointmaze), (ii) the spread of the regularization target during training (explains antmaze). Neither is
 "modeling the data distribution".
 
-### 2.5 Pointmaze: the multimodal regime (`results/pointmaze/`, `results/smip/`)
+### 2.5 Pointmaze: the multimodal regime (`results/pointmaze/`, `results/smip/`, `results/nmip_std0.48/`)
 
 FQL publishes no pointmaze settings. At the borrowed antmaze alpha 10, flow was the worst arm (last-3 0.31,
 one-step spread 0.51 = the dataset's spread, close to a random walk) while MIP / regression reached 0.8-1.0
@@ -114,7 +114,8 @@ pointmaze-medium, alpha 3, 3 seeds, 19 evals per seed from 100k:
 | arm | last-3 | mean over evals | evals at exactly 0 | evals at 1.00 | deployed spread |
 |---|---|---|---|---|---|
 | flow | 1.00 +- 0.00 | 1.00 | 0 / 57 | 56 / 57 | 0.48 |
-| stochastic MIP | 0.93 +- 0.10 | 0.96 | 0 / 57 | - | 0.11 |
+| spread-matched MIP (noise 0.48) | 1.00 +- 0.01 | 1.00 | 0 / 57 | 52 / 57 | 0.39 |
+| stochastic MIP | 0.93 +- 0.10 | 0.96 | 0 / 57 | 44 / 57 | 0.11 |
 | MIP | 0.82 +- 0.14 | 0.89 | 2 / 57 | 33 / 57 | 0.005 |
 | regression | 0.83 +- 0.13 | 0.86 | 4 / 57 | 33 / 57 | 0.005 |
 
@@ -129,7 +130,8 @@ pointmaze-large, alpha 3, 3 seeds per arm:
 | regression | 0.00 +- 0.00 | 0.01 +- 0.01 | 0.20 +- 0.28 | 56 / 57 | 0.004 |
 
 - On medium every arm can reach 1.00; the difference is reliability. A deterministic one-step policy
-  commits to one heading per state, and intermittently that heading is wrong everywhere.
+  commits to one heading per state, and intermittently that heading is wrong everywhere. Given flow's
+  spread as isotropic noise, MIP is as reliable as flow (lowest eval 0.92 vs 0.98; MIP alone 0.00).
 - On large, below the ceiling, the ordering flow ~ spread-matched MIP > stochastic MIP > MIP > regression holds
   across seeds.
   The deterministic priors' rare successes are isolated spikes of 0.5-0.6 followed by 0.
@@ -163,12 +165,14 @@ same construction asks the converse: does flow-sized isotropic spread cost a det
 
 | env | spread-matched MIP | flow | stochastic MIP (t*=0.9) | MIP | deployed spread, matched / flow |
 |---|---|---|---|---|---|
+| pointmaze-medium (mean over evals) | 1.00 +- 0.00, 0 / 57 zero evals | 1.00 +- 0.00, 0 / 57 | 0.96 +- 0.00, 0 / 57 | 0.89 +- 0.01, 2 / 57 | 0.39 / 0.48 |
 | pointmaze-large (mean over evals) | 0.14 +- 0.01, 4 / 57 zero evals | 0.13 +- 0.05, 10 / 57 | 0.09 +- 0.02, 32 / 57 | 0.04, 53 / 57 | 0.41 / 0.50 |
 | scene-play, noise 0.06 (last-3) | 0.56 +- 0.07 | 0.77 +- 0.11 | 0.58 +- 0.14 | 0.43 +- 0.08 | 0.051 / 0.060 |
 | scene-play, noise 0.1 (last-3) | 0.68 +- 0.08 | 0.77 +- 0.11 | 0.58 +- 0.14 | 0.43 +- 0.08 | 0.085 / 0.060 |
 | antmaze-large, noise 0.14 (last-3) | 0.86 +- 0.03 | 0.74 +- 0.06 | 0.90 +- 0.04 | 0.90 +- 0.08 | 0.109 / 0.138 |
 
-On the maze it ties flow with fewer collapses: flow's advantage there is its spread and nothing else. On scene,
+On both mazes it ties flow, at the ceiling on medium (1.00, no eval below 0.92) and with fewer collapses on large:
+flow's advantage there is its spread and nothing else. On scene,
 noise matched to flow's average spread recovers 40% of the gap, the same as stochastic MIP (spread 0.038), and
 noise of 0.1 (1.4x flow's) recovers about three quarters, landing just under flow: the last-3 overlap within seed
 spread, the means over evals (0.66 +- 0.03 vs 0.75 +- 0.03) do not. Across the MIP arms success is monotone in
@@ -259,7 +263,7 @@ less and are nearly tied.
    target: at a tight alpha on antmaze flow's target costs 0.16-0.20, of which isotropic spread of the same size
    explains at most a quarter (2.6b); the rest is the shape of flow's target, not its width.
 4. **Flow is not necessary; its spread is.** A deterministic MIP prior given flow's spread inside training ties
-   flow on the large maze (0.14 vs 0.13, fewer collapses). On scene isotropic noise at flow's average spread
+   flow on both mazes (medium 1.00 vs 1.00 with no eval below 0.92; large 0.14 vs 0.13, fewer collapses). On scene isotropic noise at flow's average spread
    recovers 40% of the gap and at 1.4x flow's spread about three quarters (0.68 vs 0.77), with success monotone
    in spread: flow's data-shaped spread is more efficient per unit than isotropic noise there, but not
    irreplaceable. On antmaze the converse: MIP given flow's spread loses 0.04 where flow loses 0.16-0.20, so
@@ -278,7 +282,9 @@ pointmaze-large success is low for every arm; the spread-matched arm matches flo
 - `results/flowdet/*.png`: z=0 distillation arm.
 - `results/pointmaze/curves.png`, `results/pointmaze/curves_large.png`: the multimodal regime.
 - `results/smip/*.png`, `results/smip_t075/*.png`: stochastic MIP.
-- `results/nmip/scene-play-singletask-v0.png`, `results/pointmaze/curves_large.png`: spread-matched MIP.
+- `results/nmip/scene-play-singletask-v0.png`, `results/pointmaze/curves_large.png`,
+  `results/nmip_std0.48/pointmaze-medium-navigate-singletask-v0.png`,
+  `results/nmip_std0.14/antmaze-large-navigate-singletask-v0.png`: spread-matched MIP.
 - `results/stuck/stuck_scene.png`, `results/stuck/stuck_pointmaze-large.png`: stall analysis.
 - `results/perturb/perturb.png`: off-support test.
 

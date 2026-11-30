@@ -225,8 +225,11 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       pointmaze-large: 3-seed mean over evals 0.09 +- 0.02, 32 / 57 zeros, between MIP and flow as predicted.
       Reading: flow's advantage is the spread it hands the deployed policy; on the maze any noise of that size does
       the job, on scene flow's data-shaped spread is more efficient per unit than isotropic noise but not irreplaceable.
-- [ ] Spread-matched MIP on scene with noise 0.1 inside training, 3 seeds (launched Nov 29 19:56, see
-      EXPERIMENTS.md): does isotropic noise match flow once larger than flow's average spread? Pending.
+- [x] Spread-matched MIP on scene with noise 0.1 inside training, 3 seeds (Nov 29, `results/nmip_std0.1/`):
+      last-3 0.68 +- 0.08, mean over evals 0.66 +- 0.03, spread 0.085 (1.4x flow's). Recovers about three quarters
+      of the scene gap (the 0.06 arm: 40%) and lands just under flow (0.77 / 0.75); success is monotone in spread
+      across the MIP arms. Isotropic noise is less efficient per unit than flow's data-shaped spread but keeps
+      catching up; whether more of it closes the rest is untested.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

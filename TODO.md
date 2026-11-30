@@ -231,11 +231,17 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       across the MIP arms. Isotropic noise is less efficient per unit than flow's data-shaped spread but keeps
       catching up; whether more of it closes the rest is untested.
 - [x] Four follow-ups approved by Daniel Nov 30 ~00:50, run overnight unattended (~10 GPU-h), all done by 02:30:
-      antmaze spread-matched MIP (noise 0.14) 0.86 vs MIP 0.90 / flow 0.74, so flow-sized target spread explains at
-      most a quarter of flow's antmaze deficit; pointmaze-medium spread-matched MIP (noise 0.48) 1.00, ties flow at
+      antmaze spread-matched MIP (noise 0.14) 0.86 vs MIP 0.90 / flow 0.74, read then as 'flow-sized target spread
+      explains at most a quarter of flow's antmaze deficit' (retracted by the 0.18 arm, next item); pointmaze-medium spread-matched MIP (noise 0.48) 1.00, ties flow at
       the ceiling; scene noise 0.15 0.63, a plateau 0.1 under flow (the rest of the gap is the shape of flow's
       spread); antmaze stall analysis: failures are stalls but no deployment mode changes them. Details and
       predictions-vs-outcomes in EXPERIMENTS.md, tables in MILESTONES.md.
+- [x] Antmaze spread-matched MIP at noise 0.18, 3 seeds (approved and run Nov 30 11:52-14:06, `results/nmip_std0.18/`,
+      ~2.9 GPU-h): deployed spread 0.138, exactly flow's (the 0.14 arm stopped at 0.109 because of clipping). Last-3
+      0.76 +- 0.15 (one seed collapses on its last two evals), mean over evals 0.78 +- 0.04; flow 0.74 / 0.69, the 0.14
+      arm 0.86 / 0.83, MIP 0.90 / 0.88. The cost of isotropic spread is steep between 0.11 and 0.14, so the amount of
+      spread explains about half (mean) to most (last-3) of flow's antmaze deficit; the rest, ~0.09 on the mean, is the
+      shape of flow's target. Claims 3(ii) and 4 in MILESTONES.md revised accordingly.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

@@ -191,8 +191,9 @@ displacement over 20 steps is below a tenth of the dataset's typical per-step ch
 Stalling grows over checkpoints exactly as success declines (MIP 0.21 -> 0.44 stalled as 0.48 -> 0.35);
 stochastic policies stay flat. Flow made deterministic stalls like the others, so this is a property of
 deployment determinism, not the prior. The scene decline is a growth of closed-loop fixed points. Answer to
-"when": when a deterministic closed loop can reach a fixed point (quasi-static manipulation, maze walls)
-and the dynamics do not perturb it for you (antmaze's do; cube rarely sticks).
+"when" (with the antmaze table below): when a deterministic closed loop reaches a fixed point that a different
+action at the same state would escape (quasi-static manipulation, maze walls); not when the stall is physical
+(antmaze) or rare (cube).
 
 Pointmaze-large, same protocol (300 episodes per row; maze episodes are 1000 steps):
 
@@ -210,6 +211,25 @@ hundreds of steps, so all 50 episodes fail; the same weights sampled or jittered
 give a zero eval. Flow at z=0 collapses like the deterministic priors. Noise on the deterministic checkpoints does
 at least as well as flow's learned spread here.
 
+Antmaze-large, same protocol (300 episodes per row; the third midway env, where the deterministic priors win;
+state change measured on xy, since the ant's joint dims oscillate every step):
+
+| deployed policy | success | stalled steps in failed episodes | longest stall | evals at exactly 0 (of 15) |
+|---|---|---|---|---|
+| flow as trained | 0.73 | 35% | 289 | 0 |
+| flow at z=0 | 0.64 | 24% | 168 | 0 |
+| MIP as trained | 0.93 | 54% | 474 | 0 |
+| MIP + 0.14 noise | 0.91 | 59% | 554 | 0 |
+| regression as trained | 0.88 | 38% | 292 | 0 |
+| regression + 0.14 noise | 0.82 | 48% | 429 | 0 |
+
+Antmaze failures are stalls too (a quarter to half of a failed episode's 1000 steps), but no deployment mode
+changes them: noise of flow's size on the deterministic checkpoints leaves success and stalling where they were,
+and flow at z=0 stalls no more than flow sampled. The ant gets stuck in a way a different action at the same
+state does not undo (the xy metric cannot tell flipped from wedged; poses were not inspected), and stalling does
+not track success over checkpoints here. So the condition for stochasticity to matter is not "does the policy
+stall" but "does a perturbed action escape the stall": yes on scene and pointmaze, no on antmaze.
+
 ### 2.8 Off-support states (`results/perturb/`)
 
 Much Ado's claim that iterative policies stay closer to the data manifold at unfamiliar states does not
@@ -226,7 +246,7 @@ less and are nearly tied.
    the data are unimodal; on antmaze the deterministic priors win by 0.16.
 3. **The prior acts through two channels, not through distribution modeling.** (i) The stochasticity it
    gives the deployed one-step policy: it prevents closed-loop stalls (scene) and wrong-heading commitment
-   (pointmaze). (ii) The spread of its distillation target: it hurts at a tight alpha on antmaze.
+   (pointmaze), the stalls a perturbed action escapes; antmaze's physical stalls it cannot. (ii) The spread of its distillation target: it hurts at a tight alpha on antmaze.
 4. **Flow is not necessary; its spread is.** A deterministic MIP prior given flow's spread inside training ties
    flow on the large maze (0.14 vs 0.13, fewer collapses). On scene isotropic noise at flow's average spread
    recovers 40% of the gap and at 1.4x flow's spread about three quarters (0.68 vs 0.77), with success monotone

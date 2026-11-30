@@ -230,11 +230,12 @@ Dates: video Dec 1, poster Dec 2/4, final report Dec 8.
       of the scene gap (the 0.06 arm: 40%) and lands just under flow (0.77 / 0.75); success is monotone in spread
       across the MIP arms. Isotropic noise is less efficient per unit than flow's data-shaped spread but keeps
       catching up; whether more of it closes the rest is untested.
-- [ ] Four follow-ups approved by Daniel Nov 30 ~00:50 (run overnight, unattended; ~13 GPU-h): spread-matched MIP on
-      antmaze (noise 0.14, alpha 10) and pointmaze-medium (noise 0.48, alpha 3), scene with noise 0.15, antmaze stall
-      analysis. Smokes 00:56-01:09 (antmaze stall needed `--dims 0,1`; the pointmaze smoke collided with the scene
-      smoke on a shared save dir and was rerun). Antmaze + scene batches and the 3 stall jobs launched 01:01-01:08;
-      pointmaze-medium batch after its smoke. Predictions on record in EXPERIMENTS.md.
+- [x] Four follow-ups approved by Daniel Nov 30 ~00:50, run overnight unattended (~10 GPU-h), all done by 02:30:
+      antmaze spread-matched MIP (noise 0.14) 0.86 vs MIP 0.90 / flow 0.74, so flow-sized target spread explains at
+      most a quarter of flow's antmaze deficit; pointmaze-medium spread-matched MIP (noise 0.48) 1.00, ties flow at
+      the ceiling; scene noise 0.15 0.63, a plateau 0.1 under flow (the rest of the gap is the shape of flow's
+      spread); antmaze stall analysis: failures are stalls but no deployment mode changes them. Details and
+      predictions-vs-outcomes in EXPERIMENTS.md, tables in MILESTONES.md.
 - [x] Perturbed-state analysis (`action_support.py --perturb_std`, `results/perturb/`, 1M ckpts,
       3 seeds, scene + antmaze, std in {0, 0.5, 1, 2}): Much Ado's manifold-adherence claim does NOT
       carry over to FQL priors. The flow prior's samples drift from nearby dataset actions FASTER than

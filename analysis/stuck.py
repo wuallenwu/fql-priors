@@ -11,7 +11,8 @@ record per episode:
                  `window` steps is below `stuck_eps` x window x that median (robust to action-noise jitter)
   longest_stuck_w  longest run of such windowed steps
   act_change     mean standardized change of the action between consecutive steps (0 = repeating the same action)
-One CSV row per (run, checkpoint step, mode, episode).
+One CSV row per (run, checkpoint step, mode, episode). `--dims` restricts the state-change measure to those
+observation dims (0,1 = xy on antmaze, whose joint / velocity dims oscillate every step and swamp the metric).
 
     python analysis/stuck.py --runs '/vol/exp/fql/midway/scene-play-singletask-v0/mip/sd*' --modes stochastic,noise0.1 --out out.csv
 """
@@ -41,8 +42,10 @@ p.add_argument(
     '--stuck_eps', type=float, default=0.1, help='stuck if state change < eps x dataset median per-step change'
 )
 p.add_argument('--window', type=int, default=20)
+p.add_argument('--dims', default='', help='observation dims for the state-change metric, e.g. 0,1 (default: all)')
 p.add_argument('--out', required=True)
 args = p.parse_args()
+dims = [int(i) for i in args.dims.split(',')] if args.dims else slice(None)
 
 runs = sorted(d for pat in args.runs for d in glob.glob(pat))
 by_env = {}
@@ -92,14 +95,19 @@ for env_name, env_runs in by_env.items():
     _, eval_env, train, _ = make_env_and_datasets(env_name)
     ex_obs, ex_act = train['observations'][:1], train['actions'][:1]
     # jnp std: numpy's float32 .std() is off by up to 70x on tiny-variance dims (see action_support.py).
-    obs_sd = np.asarray(jnp.asarray(train['observations']).std(0)) + 1e-6
+    obs_sd = np.asarray(jnp.asarray(train['observations'][:, dims]).std(0)) + 1e-6
     act_sd = np.asarray(jnp.asarray(train['actions']).std(0)) + 1e-6
     sub = np.random.default_rng(0).choice(train.size, 100_000, replace=False)
     median_change = float(
-        np.median(np.linalg.norm((train['next_observations'][sub] - train['observations'][sub]) / obs_sd, axis=1))
+        np.median(
+            np.linalg.norm(
+                (train['next_observations'][sub][:, dims] - train['observations'][sub][:, dims]) / obs_sd, axis=1
+            )
+        )
     )
     print(
-        f'{env_name}: dataset median per-step state change {median_change:.3f} (standardized); stuck below {args.stuck_eps * median_change:.3f}',
+        f'{env_name}: dataset median per-step state change {median_change:.3f} (standardized, dims {args.dims or "all"}); '
+        f'stuck below {args.stuck_eps * median_change:.3f}',
         flush=True,
     )
     for d, flags in env_runs:
@@ -112,7 +120,7 @@ for env_name, env_runs in by_env.items():
             for mode in args.modes.split(','):
                 _, trajs, _ = evaluate(Sampler(agent, mode), eval_env, num_eval_episodes=args.num_episodes)
                 for i, traj in enumerate(trajs):
-                    obs = np.asarray(traj['observation'])
+                    obs = np.asarray(traj['observation'])[:, dims]
                     acts = np.asarray(traj['action'])
                     change = np.linalg.norm(np.diff(obs, axis=0) / obs_sd, axis=1)
                     stuck = change < args.stuck_eps * median_change

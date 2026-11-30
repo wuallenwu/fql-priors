@@ -154,17 +154,19 @@ made it worse (scene 0.36 +- 0.05, spread 0.015): a second step trained to remov
 harder. Success tracks the deployed spread (0.015 / 0.038 / 0.060 -> 0.36 / 0.58 / 0.77), but t* is the
 wrong knob; deployment-time noise is the direct one.
 
-### 2.6b Spread-matched MIP (`results/nmip/`, `results/nmip_std0.1/`)
+### 2.6b Spread-matched MIP (`results/nmip/`, `results/nmip_std0.1/`, `results/nmip_std0.14/`)
 
 The direct test of "is it only the spread?": deterministic MIP with Gaussian noise of flow's measured one-step
 spread added to the sampler's output, so the distilled policy has flow's spread and the critic trains against it.
-On scene a second arm uses 0.1, about 1.4x flow's spread.
+On scene a second arm uses 0.1, about 1.4x flow's spread. On antmaze, where flow's wider target costs it, the
+same construction asks the converse: does flow-sized isotropic spread cost a deterministic prior?
 
 | env | spread-matched MIP | flow | stochastic MIP (t*=0.9) | MIP | deployed spread, matched / flow |
 |---|---|---|---|---|---|
 | pointmaze-large (mean over evals) | 0.14 +- 0.01, 4 / 57 zero evals | 0.13 +- 0.05, 10 / 57 | 0.09 +- 0.02, 32 / 57 | 0.04, 53 / 57 | 0.41 / 0.50 |
 | scene-play, noise 0.06 (last-3) | 0.56 +- 0.07 | 0.77 +- 0.11 | 0.58 +- 0.14 | 0.43 +- 0.08 | 0.051 / 0.060 |
 | scene-play, noise 0.1 (last-3) | 0.68 +- 0.08 | 0.77 +- 0.11 | 0.58 +- 0.14 | 0.43 +- 0.08 | 0.085 / 0.060 |
+| antmaze-large, noise 0.14 (last-3) | 0.86 +- 0.03 | 0.74 +- 0.06 | 0.90 +- 0.04 | 0.90 +- 0.08 | 0.109 / 0.138 |
 
 On the maze it ties flow with fewer collapses: flow's advantage there is its spread and nothing else. On scene,
 noise matched to flow's average spread recovers 40% of the gap, the same as stochastic MIP (spread 0.038), and
@@ -173,6 +175,13 @@ spread, the means over evals (0.66 +- 0.03 vs 0.75 +- 0.03) do not. Across the M
 deployed spread (0.43 at 0, 0.56 at 0.051, 0.68 at 0.085) while flow gets 0.77 from 0.060: flow's data-shaped
 spread escapes stalls more efficiently per unit than isotropic noise, but larger isotropic noise keeps catching up.
 Whether it would close the rest is untested, and a wider distillation target has its own cost (antmaze, 2.4).
+
+On antmaze the converse: isotropic noise at 80% of flow's spread costs MIP about 0.04 (0.90 -> 0.86 last-3,
+0.88 -> 0.83 mean over evals, within MIP's seed spread on the former), while flow's target costs it 0.16-0.20.
+The amount of target spread explains at most a quarter of flow's antmaze deficit; the rest is specific to
+flow's target, the z -> action map the one-step policy must match at alpha 10. Caveat: the dose-response
+(0.007 / 0.072 / 0.109 -> 0.90 / 0.90 / 0.86, flow 0.138 -> 0.74) leaves room for a steep rise between 0.11
+and 0.14; a noise-0.18 arm would settle it.
 
 ### 2.7 When is stochasticity needed? Stall analysis (`results/stuck/`)
 
@@ -246,12 +255,15 @@ less and are nearly tied.
    the data are unimodal; on antmaze the deterministic priors win by 0.16.
 3. **The prior acts through two channels, not through distribution modeling.** (i) The stochasticity it
    gives the deployed one-step policy: it prevents closed-loop stalls (scene) and wrong-heading commitment
-   (pointmaze), the stalls a perturbed action escapes; antmaze's physical stalls it cannot. (ii) The spread of its distillation target: it hurts at a tight alpha on antmaze.
+   (pointmaze), the stalls a perturbed action escapes; antmaze's physical stalls it cannot. (ii) Its distillation
+   target: at a tight alpha on antmaze flow's target costs 0.16-0.20, of which isotropic spread of the same size
+   explains at most a quarter (2.6b); the rest is the shape of flow's target, not its width.
 4. **Flow is not necessary; its spread is.** A deterministic MIP prior given flow's spread inside training ties
    flow on the large maze (0.14 vs 0.13, fewer collapses). On scene isotropic noise at flow's average spread
    recovers 40% of the gap and at 1.4x flow's spread about three quarters (0.68 vs 0.77), with success monotone
    in spread: flow's data-shaped spread is more efficient per unit than isotropic noise there, but not
-   irreplaceable.
+   irreplaceable. On antmaze the converse: MIP given flow's spread loses 0.04 where flow loses 0.16-0.20, so
+   what hurts flow there is not the amount of spread it hands the distillation.
 5. **Much Ado's on-manifold argument for iterative policies does not carry over to RL priors.**
 
 Caveats to state in the report: published alpha for all priors on the midway envs (the sweep shows the
@@ -272,7 +284,7 @@ pointmaze-large success is low for every arm; the spread-matched arm matches flo
 
 ## 5. Open, not approved
 
-- Spread-matched MIP on scene with still larger noise (0.15-0.2): does isotropic noise reach flow, or does the
-  wider distillation target start to cost first?
+- Spread-matched MIP on antmaze with noise 0.18 (deployed spread ~0.14, flow's exact level): is the cost steep
+  between 0.11 and 0.14, or does flow's target carry a cost its width does not?
 - Flow with fewer Euler steps at perturbed states (is the off-support drift compounding over the 10 steps?).
 - Extra scene seeds (6 runs, ~8 GPU-h).

@@ -197,4 +197,4 @@ modal run --detach modal_app.py::batch --envs <env1,env2> --priors flow,mip,regr
 | Spread-matched MIP, antmaze noise 0.14 (dguo3) | 3 runs | ~2.5 | 48-51 min each |
 | Spread-matched MIP, pointmaze-medium noise 0.48 (dguo3) | 3 runs | ~2.7 | 40-64 min each |
 | Spread-matched MIP, scene noise 0.15 (dguo3) | 3 runs | ~3.2 | 63-66 min each |
-| **Total so far** | 106 runs + analysis | **~133** | nothing running (checked `modal app list` Nov 30 02:30) |
+| **Total so far** | 106 runs + analysis | **~133** | nothing running (checked `modal app list` and `modal container list` Nov 30 02:23) |

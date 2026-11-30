@@ -29,7 +29,7 @@ env = rows[0]['env']
 configs = sorted(
     {(r['prior'], r['mode']) for r in rows}, key=lambda c: (['flow', 'mip', 'regression'].index(c[0]), c[1])
 )
-STYLE = {'stochastic': '-', 'zero': ':', 'noise0.1': '--', 'noise0.5': '--'}
+STYLE = {'stochastic': '-', 'zero': ':', 'noise0.1': '--', 'noise0.14': '--', 'noise0.5': '--'}
 
 fig, (ax_s, ax_f, ax_l) = plt.subplots(1, 3, figsize=(15, 4))
 for prior, mode in configs:

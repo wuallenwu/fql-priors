@@ -1,0 +1,274 @@
+% 10-703 poster on the Gemini theme (github.com/anishathalye/gemini, MIT license).
+% Print spec (ICML 2026 main-conference size): 48in x 36in landscape, single page.
+% Build with LuaLaTeX:  latexmk -lualatex poster.tex   (Overleaf: Menu -> Compiler -> LuaLaTeX)
+% Fonts: Overleaf has Lato / Raleway; locally the theme falls back to ./fonts/Lato-*.ttf (see beamerthemegemini.sty).
+\documentclass[final]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[size=custom,width=121.92,height=91.44,scale=1.3]{beamerposter}
+\usetheme{gemini}
+\usecolortheme{cmu}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{anyfontsize}
+\usepackage[most]{tcolorbox}
+
+% Body font: Source Sans (wider than Gemini's Lato Light, so text fills the columns), if installed.
+\newcommand{\trysans}[3]{% family, italic suffix, semibold-italic suffix
+  \IfFontExistsTF{#1-#2.otf}%
+    {\setsansfont{#1}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold, ItalicFont=*-#2, BoldItalicFont=*-#3]}%
+    {\setsansfont{#1}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold]}}
+\IfFontExistsTF{SourceSansPro-Regular.otf}{\trysans{SourceSansPro}{RegularIt}{SemiboldIt}}{%
+  \IfFontExistsTF{SourceSans3-Regular.otf}{\trysans{SourceSans3}{It}{SemiboldIt}}{}}
+
+% Blocks with a red border and a red rule under the title (overrides Gemini's borderless blocks)
+\tcbset{posterblock/.style={enhanced, colframe=cmured, boxrule=2.5pt, arc=5pt, titlerule=1.5pt,
+  coltitle=cmured, fonttitle=\usebeamerfont{block title}, halign title=center,
+  left=1.2ex, right=1.2ex, top=0.6ex, bottom=0.8ex, toptitle=0.3ex, bottomtitle=0.2ex}}
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[posterblock, colback=white, colbacktitle=white, title={\insertblocktitle}]%
+  \usebeamerfont{block body}\setlength{\parskip}{0.6ex}}
+\setbeamertemplate{block end}{\end{tcolorbox}\vspace*{1ex}}
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[posterblock, colback=lightorange, colbacktitle=lightorange, title={\insertblocktitle}]%
+  \usebeamerfont{block body}\setlength{\parskip}{0.6ex}}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}\vspace*{1ex}}
+
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.3\paperwidth}
+\setlength{\tabcolsep}{0.7em}
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+\title{A behavior prior's spread, not its distribution, drives Flow Q-Learning}
+\author{Allen Wu \and Daniel Guo}
+\institute[CMU]{Carnegie Mellon University}
+
+\footercontent{10-703 Deep Reinforcement Learning \hfill Carnegie Mellon University, Fall 2026 \hfill FQL $\cdot$ OGBench $\cdot$ Modal}
+
+% \logoright{\includegraphics[height=3cm]{cmu-wordmark.png}}  % add the wordmark file to enable
+
+\begin{document}
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+% ==================== left ====================
+\begin{column}{\colwidth}
+
+\begin{block}{Motivation}
+  \textbf{Flow Q-Learning} (FQL) trains a flow-matching behavior prior, then distills a one-step policy toward
+  it while maximizing $Q$. It credits part of its gains to the prior modeling multimodal action distributions.
+  \textbf{Much Ado About Noising} argues the opposite for behavior cloning: generative policies win through
+  iterative computation and train-time noise, and a deterministic two-step policy (\textbf{MIP}) matches them.
+
+  \textbf{Does modeling the action distribution matter once the prior is a regularizer inside offline RL?}
+  Hypothesis: flow $\geq$ MIP $\geq$ regression on multimodal data, a tie on unimodal data.
+\end{block}
+
+\begin{block}{Setup: three priors, one FQL}
+  \centering
+  \begin{tikzpicture}[>={Stealth[length=4mm]},
+      box/.style={draw=black!60,thick,rounded corners=4pt,align=center,minimum height=2.4cm,text width=0.3\linewidth}]
+    \node[box] (p) {\textbf{prior} $f(s,z)$\\ flow / MIP / regression};
+    \node[box,right=0.12\linewidth of p] (g) {\textbf{one-step policy}\\ $g(s,z)$, deployed};
+    \node[box,below=0.9cm of g] (q) {\textbf{critic} $Q(s,a)$};
+    \draw[->,thick] (p)--(g) node[midway,above,align=center,font=\small]{distill at\\ the same $z$};
+    \draw[->,thick] (q)--(g) node[midway,right]{maximize $Q$};
+  \end{tikzpicture}
+
+  \vspace{0.4ex}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{prior} & \textbf{training loss} & \textbf{sampler} $f(s,z)$ \\
+    \midrule
+    flow        & flow matching            & 10 Euler steps from $z$ \\
+    MIP         & noise-injected two-step  & two steps, ignores $z$ \\
+    regression  & MSE to the action        & one step, ignores $z$ \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  Same network for all three; only the loss and sampler differ. The distillation loss
+  $\|g(s,z)-f(s,z)\|^2$ uses one $z$ for both, so whatever variation the prior shows across $z$,
+  the policy inherits. We log that variation as the \textbf{spread}: std of $f(s,z)$ over $z$ at fixed $s$.
+  Five OGBench single-task datasets, FQL's published settings, 3 seeds; 109 runs at 1M steps,
+  136 A10G GPU-hours.
+\end{block}
+
+\begin{block}{The hypothesized ordering holds only on pointmaze}
+  \centering
+  \includegraphics[width=0.74\linewidth]{figs/midway_summary.png}
+
+  \raggedright
+  On \textbf{scene} flow wins by 0.33; on \textbf{antmaze} the deterministic priors win by 0.16; cube ties.
+  On the two \textbf{pointmaze} datasets the predicted order appears
+  (mean over evals, medium / large: flow 1.00 / 0.13, MIP 0.89 / 0.04, regression 0.86 / 0.01), as reliability:
+  a deterministic policy commits to one heading per state and intermittently it is wrong everywhere.
+  Not an $\alpha$ artifact (no losing prior reaches the winner at any $\alpha$); critic values, TD loss and
+  distance to the data match across priors.
+\end{block}
+
+\end{column}
+\separatorcolumn
+
+% ==================== middle ====================
+\begin{column}{\colwidth}
+
+\begin{block}{Only pointmaze is multimodal}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{dataset} & \textbf{centroid gap} & \textbf{states with gap $>$ 2} \\
+    \midrule
+    antmaze-large-navigate    & 0.66 & 0\% \\
+    cube-single-play          & 0.73 & 1\% \\
+    scene-play                & 0.81 & 2\% \\
+    pointmaze-medium-navigate & 0.98 & 7.4\% \\
+    pointmaze-large-navigate  & 1.03 & 7.9\% \\
+    \midrule
+    single Gaussian (null)    & 0.61 & 0\% \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  At 1024 held-out states, take the 10 nearest training states and their actions; the \textbf{centroid gap}
+  is the distance from their mean (what regression outputs) to the nearest of them, over the spacing
+  between them. Above 1 the mean lies in a gap between clusters. Pointmaze hides the goal in a 2-D
+  observation; antmaze's joint state and the arm's pose resolve the ambiguity. The midway grid never
+  tested the hypothesis where it bites, so its 0.33 and 0.16 gaps need another explanation.
+\end{block}
+
+\begin{alertblock}{Channel 1: the stochasticity the prior hands the deployed policy}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{same checkpoints, deployed as} & \textbf{scene} & \textbf{pointmaze} & \textbf{antmaze} \\
+    \midrule
+    flow, $z \sim \mathcal{N}(0,I)$ (as trained) & 0.77 & 0.41 & 0.74 \\
+    flow, $z = 0$                            & \textbf{0.41} & \textbf{0.09} & 0.61 \\
+    MIP, as trained                          & 0.42 & 0.60 & 0.92 \\
+    MIP $+$ Gaussian noise of flow's size    & \textbf{0.71} & \textbf{0.94} & 0.91 \\
+    regression, as trained                   & 0.54 & 0.78 & 0.87 \\
+    regression $+$ the same noise            & \textbf{0.77} & \textbf{0.93} & 0.87 \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  Removing flow's sampling drops it to the deterministic priors; jittering them lifts them to flow.
+  Much Ado found the BC flow policy does not need its noise; inside FQL it does.
+  \textbf{Why:} a deterministic closed loop reaches fixed points. On scene, failed deterministic
+  episodes spend 55--59\% of steps stalled at a contact, in stalls of 330--356 steps; with noise 9--12\%,
+  none over 20 steps. Stalling grows across checkpoints exactly as the deterministic priors' success
+  decays from 0.85 to 0.4. On antmaze the ant's stalls are physical and no perturbation frees it.
+\end{alertblock}
+
+\begin{alertblock}{Channel 2: the width of the distillation target}
+  Same flow prior, but the one-step policy is distilled toward $f(s,0)$ only, one target per state:
+
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    & \textbf{flow} & \textbf{flow, $z=0$ target} & \textbf{MIP / regression} \\
+    \midrule
+    antmaze-large & 0.74 & \textbf{0.94} & 0.90 / 0.93 \\
+    scene-play    & 0.77 & 0.46 & 0.43 / 0.44 \\
+    \bottomrule
+  \end{tabular}
+
+  \raggedright
+  Flow's antmaze deficit lives in the one-step policy's job of matching a $z$-dependent target
+  at $\alpha = 10$, not in the prior. The policy tracks that target as closely as it tracks MIP's
+  (distillation loss 0.020 vs 0.022), so this is a cost of the width, not a failure to follow it.
+\end{alertblock}
+
+\end{column}
+\separatorcolumn
+
+% ==================== right ====================
+\begin{column}{\colwidth}
+
+\begin{alertblock}{The test: give a deterministic prior flow's spread}
+  Spread-matched MIP: $f(s,z) = \mathrm{MIP}(s) + \sigma z$, with $\sigma$ set to flow's measured spread.
+  No distribution is modeled; the target just varies with $z$ by the same amount as flow's.
+
+  \centering
+  {\setlength{\tabcolsep}{0.45em}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{env} (3 seeds) & \textbf{MIP} & \textbf{MIP $+\sigma z$} & \textbf{flow} \\
+    \midrule
+    pointmaze-medium (mean over evals) & 0.89 & \textbf{1.00} & 1.00 \\
+    pointmaze-large (mean over evals)  & 0.04 & \textbf{0.14} & 0.13 \\
+    scene (last-3), $\sigma$ 0.06 / 0.1 / 0.15 & 0.43 & 0.56 / \textbf{0.68} / 0.63 & 0.77 \\
+    antmaze (last-3), $\sigma$ 0.14 / 0.18 & 0.90 & 0.86 / \textbf{0.76} & 0.74 \\
+    \bottomrule
+  \end{tabular}}
+
+  \raggedright
+  \vspace{0.3ex}
+  \textbf{Mazes:} ties flow, with no eval below 0.92 on medium. \textbf{Scene:} recovers about 70\% of
+  the gap and plateaus 0.1 under flow from spread 0.085 on. \textbf{Antmaze:} the cost of spread is convex.
+
+  \vspace{0.6ex}
+  \centering
+  \begin{tikzpicture}[x=0.046\linewidth, y=0.042\linewidth]
+    % axes: x = deployed spread (0..0.16), y = success (0.6..0.95)
+    \draw[->] (0,0) -- (16.5,0);
+    \node at (8,-1.4) {deployed spread of the one-step policy};
+    \draw[->] (0,0) -- (0,7.5) node[above right] {success (mean over evals)};
+    \foreach \x/\l in {0/0, 5/0.05, 10/0.10, 15/0.15} \draw (\x,0.1)--(\x,-0.1) node[below] {\l};
+    \foreach \y/\l in {0/0.65, 2/0.75, 4/0.85, 6/0.95} \draw (0.1,\y)--(-0.1,\y) node[left] {\l};
+    % MIP arms: (0.007,0.88) (0.072,0.87) (0.109,0.83) (0.138,0.78)   y = (s-0.65)*20
+    \draw[cmured,very thick] (0.7,4.6) -- (7.2,4.4) -- (10.9,3.6) -- (13.8,2.6);
+    \foreach \x/\y in {0.7/4.6, 7.2/4.4, 10.9/3.6, 13.8/2.6} \fill[cmured] (\x,\y) circle (0.18);
+    \node[cmured,above right] at (0.7,4.6) {MIP};
+    \node[cmured,above] at (7.2,4.5) {stochastic MIP};
+    \node[cmured,above right] at (10.9,3.6) {$+\,0.14$};
+    \node[cmured,right] at (13.8,2.6) {$+\,0.18$};
+    % flow at (0.138, 0.69)
+    \fill[blue!70!black] (13.8,0.8) circle (0.18);
+    \node[blue!70!black,right] at (13.8,0.8) {flow};
+  \end{tikzpicture}
+
+  \raggedright
+  Antmaze: flat up to spread 0.11, steep over the last 0.03, where flow sits. Width explains about half of
+  flow's deficit on the mean over evals, most on last-3 (0.76 $\pm$ 0.15); the rest is the target's shape.
+\end{alertblock}
+
+\begin{alertblock}{Takeaways}
+  \begin{enumerate}
+    \item \textbf{Flow is not necessary; its spread is.} A deterministic prior plus Gaussian noise of flow's
+      spread reproduces flow on the mazes, most of it on scene, and flow's penalty on antmaze.
+    \item \textbf{Spread works by escaping stalls}, not by selecting among modes: it helps where a perturbed
+      action frees a stuck closed loop (contacts, maze walls) and not where the stall is physical.
+    \item \textbf{Spread also has a cost}: a wide distillation target hurts at a tight $\alpha$, and the
+      cost rises steeply near flow's own spread.
+    \item \textbf{Much Ado's conclusion extends to offline RL with one twist}: the noise the BC policy did
+      not need, the RL policy does.
+  \end{enumerate}
+\end{alertblock}
+
+\begin{block}{References}
+  \footnotesize
+  \begin{itemize}
+    \item S.\ Park, Q.\ Li, S.\ Levine. Flow Q-Learning. \textit{ICML}, 2025. arXiv:2502.02538.
+    \item C.\ Pan, G.\ Anantharaman, N.-C.\ Huang, et al. Much Ado About Noising: Dispelling the Myths of
+      Generative Robotic Control. \textit{ICLR}, 2026. arXiv:2512.01809.
+    \item S.\ Park, K.\ Frans, B.\ Eysenbach, S.\ Levine. OGBench: Benchmarking Offline Goal-Conditioned RL.
+      \textit{ICLR}, 2025. arXiv:2410.20092.
+    \item S.\ Fujimoto, S.\ S.\ Gu. A Minimalist Approach to Offline Reinforcement Learning. \textit{NeurIPS}, 2021.
+  \end{itemize}
+\end{block}
+
+\end{column}
+\separatorcolumn
+
+\end{columns}
+\end{frame}
+\end{document}

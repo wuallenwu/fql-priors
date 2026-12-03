@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,200000,stochastic,50,1.0,-300.66,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,200000,zero,50,0.46,-628.26,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,200000,mean,50,0.68,-498.26,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,400000,stochastic,50,1.0,-285.98,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,400000,zero,50,0.6,-510.1,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,400000,mean,50,0.68,-484.26,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,600000,stochastic,50,1.0,-336.96,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,600000,zero,50,0.0,-1000.0,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,600000,mean,50,0.56,-591.26,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,800000,stochastic,50,1.0,-299.62,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,800000,zero,50,0.66,-461.5,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,800000,mean,50,0.6,-553.66,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,1000000,stochastic,50,1.0,-314.4,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,1000000,zero,50,0.0,-1000.0,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954
+pointmaze-medium-navigate-singletask-v0,flow,3.0,0,1000000,mean,50,0.62,-545.66,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/flow/alpha3/sd000_20261129_085954

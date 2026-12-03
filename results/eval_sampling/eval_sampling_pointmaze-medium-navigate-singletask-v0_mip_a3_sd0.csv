@@ -1,0 +1,16 @@
+env,prior,alpha,seed,step,mode,episodes,success,episode_return,run
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,200000,stochastic,50,0.88,-380.32,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,200000,noise0.25,50,1.0,-273.74,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,200000,noise0.5,50,1.0,-316.3,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,400000,stochastic,50,1.0,-235.92,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,400000,noise0.25,50,1.0,-251.18,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,400000,noise0.5,50,1.0,-318.14,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,600000,stochastic,50,0.8,-395.2,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,600000,noise0.25,50,1.0,-264.58,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,600000,noise0.5,50,1.0,-333.94,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,800000,stochastic,50,0.76,-422.88,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,800000,noise0.25,50,1.0,-267.3,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,800000,noise0.5,50,1.0,-307.54,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,1000000,stochastic,50,1.0,-238.52,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,1000000,noise0.25,50,1.0,-247.38,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158
+pointmaze-medium-navigate-singletask-v0,mip,3.0,0,1000000,noise0.5,50,1.0,-291.2,/vol/exp/fql/pointmaze/pointmaze-medium-navigate-singletask-v0/mip/alpha3/sd000_20261129_165158

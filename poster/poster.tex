@@ -12,7 +12,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{anyfontsize}
 \usepackage[most]{tcolorbox}
 
@@ -73,13 +73,20 @@
 
 \begin{block}{Setup: three priors, one FQL}
   \centering
-  \begin{tikzpicture}[>={Stealth[length=4mm]},
-      box/.style={draw=black!60,thick,rounded corners=4pt,align=center,minimum height=2.4cm,text width=0.3\linewidth}]
-    \node[box] (p) {\textbf{prior} $f(s,z)$\\ flow / MIP / regression};
-    \node[box,right=0.12\linewidth of p] (g) {\textbf{one-step policy}\\ $g(s,z)$, deployed};
-    \node[box,below=0.9cm of g] (q) {\textbf{critic} $Q(s,a)$};
-    \draw[->,thick] (p)--(g) node[midway,above,align=center,font=\small]{distill at\\ the same $z$};
-    \draw[->,thick] (q)--(g) node[midway,right]{maximize $Q$};
+  % Redrawn from Daniel's diagram (figs/fql_diagram.png) so it stays vector at print size.
+  \begin{tikzpicture}[>={Stealth[length=3.5mm]}, line/.style={draw=black!45, thick}, font=\footnotesize,
+      box/.style={draw=black!40, thick, rounded corners=6pt, align=center, inner sep=5pt, minimum height=2.4cm},
+      lab/.style={font=\scriptsize, align=center, text=black!70}]
+    \node[box, text width=6cm] (d) at (0,0) {\textbf{Offline dataset}\\ $(s,a)$ pairs};
+    \node[box, text width=10.5cm, draw=blue!60!black, fill=blue!8, line width=2pt] (p) at (12,2.3)
+      {\textbf{Behavior prior} $f(s,z)$\\ flow $\cdot$ MIP $\cdot$ regression};
+    \node[box, text width=10.5cm] (q) at (12,-2.3) {\textbf{Critic} $Q(s,a)$\\ TD learning};
+    \node[box, text width=9cm] (g) at (25.5,0) {\textbf{One-step policy} $g(s,z)$\\ a single forward pass};
+    \draw[line] (d.east) -- ++(1.6,0) coordinate (k);
+    \draw[line,->] (k) |- (p.west);
+    \draw[line,->] (k) |- (q.west);
+    \draw[line,->] (p.east) -| (g.north) node[lab, pos=0.3, above] {distill to match $f(s,z)$\\ at the same $z$, weight $\alpha$};
+    \draw[line,->] (q.east) -| (g.south) node[lab, pos=0.3, below] {maximize $Q(s, g(s,z))$};
   \end{tikzpicture}
 
   \vspace{0.4ex}
@@ -103,7 +110,7 @@
 
 \begin{block}{The hypothesized ordering holds only on pointmaze}
   \centering
-  \includegraphics[width=0.74\linewidth]{figs/midway_summary.png}
+  \includegraphics[width=0.72\linewidth]{figs/midway_summary.png}
 
   \raggedright
   On \textbf{scene} flow wins by 0.33; on \textbf{antmaze} the deterministic priors win by 0.16; cube ties.

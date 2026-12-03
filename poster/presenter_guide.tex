@@ -1,0 +1,519 @@
+% Presenter guide for the fql-priors poster. Every number here is from EXPERIMENTS.md, MILESTONES.md or results/.
+% Build: latexmk -lualatex presenter_guide.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{cmured}{RGB}{196,18,48}
+\titleformat{\section}{\Large\bfseries\color{cmured}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\lbl}[1]{\textbf{#1}\ }
+
+\title{Presenter guide: A behavior prior's spread, not its distribution, drives Flow Q-Learning}
+\author{Allen Wu, Daniel Guo \qquad 10-703 Deep RL, poster session}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{\color{cmured}How to use this}
+Section 1 has the hook and the one-minute pitch. Section 2 explains the words you need, in plain
+language. Section 3 walks through every box on the poster in reading order: what it says, what to point
+at, the numbers to know, and the caveats. Section 4 has likely questions with answers. Section 5 is a
+one-page number sheet. You should be able to explain every number on the poster after reading this.
+
+\section{The pitch}
+
+\lbl{Hook (5 seconds):} ``Flow Q-Learning says it works because its prior models the action
+distribution. We swapped the prior and checked.''
+
+\textbf{One minute, in this order:}
+\begin{itemize}
+  \item \textbf{Problem:} Flow Q-Learning (FQL) learns a flow-matching ``behavior prior'' from the dataset
+        and keeps its RL policy close to it. The paper credits part of its gains to the prior modeling
+        multimodal actions (several good actions per state).
+  \item \textbf{Prior work:} \emph{Much Ado About Noising} found that in behavior cloning, generative
+        policies win because of iteration and training noise, not because they model the distribution.
+        Nobody checked this inside offline RL.
+  \item \textbf{Setup:} we swap FQL's prior for three options on the same network: flow (the default),
+        MIP (a two-step deterministic model from Much Ado), and plain regression. Five OGBench datasets,
+        3 seeds, 1M steps each.
+  \item \textbf{Result:} on the multimodal datasets (pointmaze) the predicted order shows up:
+        flow $>$ MIP $\approx$ regression. On the other datasets there is no fixed order: flow wins scene
+        by 0.33, loses antmaze by 0.16, ties cube.
+  \item \textbf{Twist:} scene and antmaze are not multimodal, so ``modeling modes'' cannot explain those gaps.
+  \item \textbf{Mechanism:} what matters is the prior's \emph{spread}: how much its actions vary with the
+        random input $z$. Spread helps at deployment (it gets stuck policies unstuck) and costs during
+        training (a high-spread target is harder to follow).
+  \item \textbf{Test:} give the deterministic MIP prior plain Gaussian noise of flow's size. It ties flow on
+        the mazes, recovers about three quarters of the scene gap, and reproduces most of flow's antmaze
+        penalty.
+\end{itemize}
+
+\textbf{If they only remember one thing:} flow helps because its actions are \emph{random enough}, not
+because it models the right distribution. Plain noise of the same size does most of the same job.
+
+\section{Words you need, in plain language}
+
+\begin{description}[leftmargin=0pt, style=unboxed]
+  \item[Offline RL.] Learn a policy from a fixed dataset of past behavior. No new data is collected.
+  \item[Behavior prior $f(s,z)$.] A model trained to imitate the dataset's actions (behavior cloning).
+        It takes a state $s$ and a random noise vector $z$ and outputs an action.
+  \item[One-step policy $g(s,z)$.] The policy FQL actually deploys. It is trained to (1) maximize the critic's
+        value $Q(s,a)$ and (2) stay close to the prior. Its loss is
+        $\alpha \cdot \lVert g(s,z) - f(s,z)\rVert^2 - Q(s, g(s,z))$.
+  \item[$\alpha$ (alpha).] The weight on ``stay close to the prior''. Higher $\alpha$ means closer to
+        imitation, lower means more RL. It is not comparable across datasets, because $Q$'s scale differs.
+  \item[Same $z$.] The prior and the policy get the \emph{same} noise $z$ in the distillation loss. So if the
+        prior's output changes with $z$, the policy learns to change with $z$ too.
+  \item[Spread.] How much a model's action varies with $z$ at a fixed state: the standard deviation of
+        $f(s,z)$ over $z$. Flow has spread. MIP and regression have spread $\approx 0$: they ignore $z$.
+  \item[Multimodal data.] At the same state, the dataset contains clearly different actions (e.g.\ go left
+        or go right around a wall). A model that averages them would pick ``straight'', which is wrong.
+  \item[Flow (matching).] A generative model that turns noise $z$ into an action over 10 small steps. It can
+        represent several modes.
+  \item[MIP.] \emph{Minimal Iterative Policy} from Much Ado. Two passes of the network: a first guess,
+        then a refinement. It was trained with noise, but it samples without noise, so it is deterministic.
+  \item[Regression.] One pass of the network, trained with mean-squared error. Deterministic. It predicts the
+        average action.
+  \item[Last-3.] The mean success over the last three evaluations (900k, 950k, 1M steps). Our standard
+        ``final score''. Each evaluation is 50 episodes.
+\end{description}
+
+\section{Box by box}
+
+\subsection{Motivation (top left)}
+\lbl{What it says.} FQL credits part of its gains to an expressive prior that can model multimodal
+actions. Much Ado found that in BC, iteration and training noise matter, not the distribution. We ask
+whether modeling the distribution matters once the prior is a regularizer inside offline RL. Our
+hypothesis: flow $\geq$ MIP $\geq$ regression on multimodal data, ties on unimodal data.
+
+\lbl{How to explain.} ``In offline RL the prior is not the policy, it is a leash on the policy. Does the
+leash need to be a full distribution, or is something simpler enough?''
+
+\lbl{Careful wording.} FQL credits \emph{part} of its gains to expressiveness. Do not say FQL claims
+multimodality is the whole reason.
+
+\subsection{Setup (left)}
+\lbl{What it says.} The diagram: dataset $\rightarrow$ prior and critic $\rightarrow$ one-step policy.
+The table lists the three priors. Same network for all three; only the loss and the sampler differ.
+
+\textbf{Details to know.}
+\begin{itemize}
+  \item \textbf{flow:} trained with flow matching; samples with 10 Euler steps starting from $z$.
+  \item \textbf{MIP:} trained on two losses (predict the action from nothing, and from a noisy action
+        $0.9a + 0.1z$); samples $a_0 = \text{net}(s, 0)$, then $a = \text{net}(s, 0.9\,a_0)$. Ignores $z$.
+  \item \textbf{regression:} trained with MSE; one pass; ignores $z$.
+  \item \textbf{Datasets and settings} (FQL's published settings where they exist):
+        cube-single-play and scene-play ($\alpha = 300$),
+        antmaze-large-navigate ($\alpha = 10$), pointmaze-medium and pointmaze-large navigate ($\alpha = 3$;
+        FQL published nothing for pointmaze).
+  \item \textbf{Runs:} 3 seeds $\times$ 1M steps, evaluation every 50k steps with 50 episodes.
+        109 training runs plus analysis jobs, about 137 A10G GPU-hours (about \$150 of Modal credit).
+  \item \textbf{How spread is logged:} every training step, on 16 states with 8 noise draws each; std over
+        the draws, averaged over states and action dimensions.
+\end{itemize}
+
+\lbl{Framing (TA feedback).} Swapping the prior also changes FQL's distillation target, so this is a
+\emph{comparison of priors}, not a clean test of ``distribution learning'' alone.
+
+\subsection{Main Results (bottom left)}
+\lbl{What it shows.} Bars: last-3 success for each prior on each dataset. Dots are seeds, error bars are
+std over 3 seeds. The dashed line splits unimodal (left) from multimodal (right) data.
+
+\lbl{What to point at.} Scene (flow far ahead), antmaze (flow behind), and pointmaze (flow ahead, with
+the ``zero evals'' counts above the bars).
+
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  last 3 evals & flow & MIP & regression \\
+  \midrule
+  cube-single       & 0.94 & 0.89 & 0.91 \\
+  scene-play        & 0.77 & 0.43 & 0.44 \\
+  antmaze-large     & 0.74 & 0.90 & 0.93 \\
+  pointmaze-medium  & 1.00 & 0.82 & 0.83 \\
+  pointmaze-large   & 0.15 & 0.06 & 0.00 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\lbl{Zero evals.} Evaluations where \emph{every} episode failed, counted from 200k steps (51 per prior).
+Pointmaze-medium: 0 / 2 / 4. Pointmaze-large: 4 / 47 / 50 (flow / MIP / regression). None on cube,
+scene or antmaze. A deterministic policy on the maze commits to one action per state; when that leads
+into a wall, it stalls there and the whole evaluation scores 0.
+
+\lbl{Not explained by} $\alpha$, the critic, or off-data behavior:
+\begin{itemize}
+  \item $\alpha$ sweeps (seed 0): antmaze flow at $\alpha$ 3 / 30 / 100 = 0.60 / 0.52 / 0.04, never near MIP's
+        0.90. Scene MIP at 100 / 1000 / 3000 = 0.57 / 0.14 / 0.05; scene regression best 0.61 (at 100),
+        never near flow's 0.77.
+  \item Critic $Q$, TD loss, held-out error, distance to the data and $Q$ of the chosen action are
+        near-identical across priors, while success diverges.
+\end{itemize}
+
+\lbl{Caveat.} The $\alpha$ claim is for scene and antmaze only. On pointmaze $\alpha$ matters a lot (see
+Q\&A).
+
+\subsection{Only pointmaze is multimodal (middle top)}
+\lbl{What it says.} For 1024 held-out states, take the actions at the 10 nearest training states. The
+\emph{centroid gap} is the distance from those actions' mean to the nearest of them, divided by the average
+nearest-neighbor distance among them.
+
+\lbl{How to explain.} ``If the actions form one blob, their average sits inside the blob, so the ratio is
+small (about 0.6). If they form two clusters, the average falls in the empty space between them, so the
+ratio is large.''
+
+\begin{center}
+\begin{tabular}{lcc}
+  \toprule
+  dataset & centroid gap & states with gap $>$ 2 \\
+  \midrule
+  antmaze-large    & 0.66 & 0\% \\
+  cube-single      & 0.73 & 2\% \\
+  scene-play       & 0.81 & 2\% \\
+  pointmaze-medium & 0.98 & 7.4\% \\
+  pointmaze-large  & 1.03 & 7.9\% \\
+  \midrule
+  one Gaussian mode (reference) & 0.61 & 0\% \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\lbl{Why only pointmaze.} Pointmaze observes only the 2-D position, so paths heading in different directions
+pass through the same observation with different actions. Antmaze, cube and scene observe much more
+(joint angles, velocities, object poses), which tells those cases apart.
+
+\lbl{Why it matters.} Our first three datasets were not multimodal, so they never tested the hypothesis.
+The flow-vs-deterministic gaps on scene and antmaze need another explanation (the two Effects).
+
+\lbl{Details.} The reference row is 10 random draws from one Gaussian, same formula; it is 0.61 for 5--8-D
+actions and 0.57 for pointmaze's 2-D actions. With $k = 5$ and $k = 20$ neighbors instead of 10, pointmaze
+stays the highest on every dataset. This table describes the \emph{data}, not any policy.
+
+\subsection{Effect 1: spread at deployment escapes stalls (middle)}
+\lbl{What it shows.} The \emph{same trained checkpoints}, run with different sampling at test time. Success is
+the mean over five checkpoints (200k to 1M), 3 seeds, 50 episodes each.
+
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  same checkpoints, sampling as & scene & pointmaze-medium & antmaze \\
+  \midrule
+  flow, random $z$ (normal)     & 0.77 & 1.00 & 0.74 \\
+  flow, $z = 0$                 & 0.41 & 0.42 & 0.61 \\
+  MIP                           & 0.42 & 0.91 & 0.92 \\
+  MIP + action noise            & 0.71 & 1.00 & 0.91 \\
+  regression                    & 0.54 & 0.93 & 0.87 \\
+  regression + action noise     & 0.77 & 1.00 & 0.87 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\lbl{How to read it.}
+\begin{itemize}
+  \item Take away flow's randomness ($z = 0$) and it gets worse on every dataset; on scene it lands exactly at
+        MIP's level.
+  \item Add Gaussian noise to MIP's or regression's actions and they rise to flow's level (scene,
+        pointmaze).
+\end{itemize}
+
+\lbl{Why: stalls.} A deterministic policy in a closed loop can get stuck: same state, same action, nothing
+changes. On scene, failed episodes of the deterministic policies spend 55--59\% of their steps stalled,
+with the longest stall averaging 330--356 of 750 steps. With noise: 9--12\% stalled, longest 14--20 steps.
+Over checkpoints, stalling grows as the deterministic priors' success declines (MIP: stalled 0.21 $\to$ 0.44
+while success 0.48 $\to$ 0.35). On antmaze the ant's stalls are physical (it is stuck in the geometry), so a
+small action perturbation cannot free it, and noise does nothing there.
+
+\lbl{Caveats.}
+\begin{itemize}
+  \item Noise sizes: scene 0.1, pointmaze 0.5, antmaze 0.15. On scene, 0.1 is 1.7$\times$ flow's spread
+        (0.06). At exactly flow's size (0.05), MIP reaches 0.59, not 0.71.
+  \item The pointmaze column was re-run on Dec 3 with the $\alpha = 3$ checkpoints. An earlier version used
+        $\alpha = 10$, seed 0 (flow 0.41 $\to$ 0.09, MIP 0.60 $\to$ 0.94): same direction.
+  \item This table is mean over checkpoints, not last-3, because the training evaluations never ran
+        $z = 0$ or added noise. It is the one table with a different metric.
+\end{itemize}
+
+\lbl{Contrast with Much Ado.} In BC, Much Ado found flow does not need its noise at test time. Inside FQL
+it does.
+
+\subsection{Effect 2: a high-spread target costs return (middle bottom)}
+\lbl{What it says.} Same flow prior, but the one-step policy is distilled toward $f(s, 0)$ only: one
+target per state instead of a different target for each $z$.
+
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  last 3 evals & flow & flow, $z = 0$ target & MIP / regression \\
+  \midrule
+  antmaze-large & 0.74 & 0.94 & 0.90 / 0.93 \\
+  scene-play    & 0.77 & 0.46 & 0.43 / 0.44 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\lbl{How to explain.} ``On antmaze, flow's problem is not the prior itself, it is that the policy has to
+match a target that changes with $z$. Give it one target per state and flow is as good as MIP. On scene
+the same change makes the policy deterministic, so it stalls as in Effect 1.''
+
+\lbl{Details.} The policy tracks flow's high-spread target as closely as it tracks MIP's (distillation loss
+0.020 vs 0.022), so this is a cost of the spread, not a failure to follow it. One-step spread with the
+single target: 0.07 on antmaze (vs 0.15 for normal flow), 0.03 on scene.
+
+\lbl{Caveat (important if asked).} The 0.94 is last-3. On mean over all evaluations the same run is 0.78
+(MIP 0.88, flow 0.69), so on that metric the single target closes about half of flow's gap, not all of it.
+
+\subsection{Giving a deterministic prior flow's spread (right top)}
+\lbl{What it says.} Three MIP variants that differ in where the noise goes:
+\begin{itemize}
+  \item \textbf{MIP:} no noise.
+  \item \textbf{Stochastic MIP:} noise goes into the second step's input ($0.9\,a_0 + 0.1\,z$). The network
+        was trained to remove exactly that noise, so most of it disappears: spread only 0.04--0.11.
+  \item \textbf{Spread-matched MIP:} $f(s,z) = \text{MIP}(s) + \sigma z$, Gaussian noise added to the
+        prior's output, with $\sigma$ set near flow's spread. This keeps flow's \emph{amount} of spread but
+        none of its data-driven \emph{shape}. It is the controlled test.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lcccc}
+  \toprule
+  last 3 evals & MIP & stoch.\ MIP & spread-matched & flow \\
+  \midrule
+  pointmaze-medium, $\sigma$ 0.48   & 0.82 & 0.93 & 1.00 & 1.00 \\
+  pointmaze-large, $\sigma$ 0.5     & 0.06 & 0.05 & 0.12 & 0.15 \\
+  scene, $\sigma$ 0.06 / 0.1 / 0.15 & 0.43 & 0.58 & 0.56 / 0.68 / 0.63 & 0.77 \\
+  antmaze, $\sigma$ 0.14 / 0.18     & 0.90 & 0.90 & 0.86 / 0.76 & 0.74 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\lbl{The plots.} x = deployed spread (measured), y = last-3 success. Red line: MIP, then spread-matched MIP
+as $\sigma$ rises. Grey diamond: stochastic MIP (a different method, so not on the line). Blue star and
+dashed line: flow, the reference.
+
+\lbl{What to point at.}
+\begin{itemize}
+  \item \textbf{Mazes:} spread-matched MIP ties flow (1.00 vs 1.00; 0.12 vs 0.15 within seed spread) and has
+        fewer all-zero evaluations on the large maze (4 vs 10 of 57, counted from 100k).
+  \item \textbf{Scene:} the red line rises toward the dashed flow line, then levels off about 0.1 below it.
+        More spread does not close the rest.
+  \item \textbf{Antmaze:} the red line is flat, then drops steeply right where flow sits (0.90, 0.90, 0.86,
+        0.76). The cost of spread is convex.
+\end{itemize}
+
+\lbl{$\sigma$ vs deployed spread.} $\sigma$ is the knob; deployed spread is what we measure, lower because
+actions are clipped to $[-1, 1]$. Antmaze 0.14 $\to$ 0.109 and 0.18 $\to$ 0.138 (= flow's 0.138); scene
+0.06 / 0.1 / 0.15 $\to$ 0.051 / 0.085 / 0.128 (flow 0.060); pointmaze-medium 0.48 $\to$ 0.39; large
+0.5 $\to$ 0.41.
+
+\lbl{Caveats to say out loud.}
+\begin{itemize}
+  \item Antmaze $\sigma = 0.18$ is 0.76 $\pm$ 0.15: seeds 0.84 / 0.89 / 0.55. One seed collapsed late. On
+        mean over evaluations the same arm explains about half of flow's deficit instead of most.
+  \item ``The rest is shape'' is our best interpretation, not something we isolated. We only showed that the
+        remainder is not explained by the \emph{amount} of spread.
+\end{itemize}
+
+\subsection{Takeaways (right)}
+\begin{enumerate}
+  \item \textbf{Flow is not necessary but its spread is.} A deterministic prior plus noise of flow's spread
+        reproduces flow on the mazes, most of it on scene, and most of flow's penalty on antmaze.
+  \item \textbf{Spread works by escaping stalls, not by picking the right mode.} It helps where a perturbed
+        action frees a stuck loop (contacts, maze walls), not where the stall is physical.
+  \item \textbf{Spread also has a cost.} On antmaze flow's target costs about 0.16, most of it from the amount
+        of spread, rising steeply near flow's level.
+  \item \textbf{Much Ado extends to offline RL with one difference:} the noise the BC policy did not need,
+        the RL policy does.
+\end{enumerate}
+
+\section{Likely questions}
+
+\subsection*{Q: What is FQL, and why a separate one-step policy?}
+\begin{itemize}
+  \item Flow models are slow and hard to train with RL directly (you would backpropagate through 10 steps).
+  \item FQL trains the flow by plain BC, then trains a fast one-step policy to maximize $Q$ while staying close
+        to the flow's outputs at the same $z$.
+\end{itemize}
+
+\subsection*{Q: Why MIP and regression?}
+\begin{itemize}
+  \item MIP is Much Ado's model: it keeps iteration and training noise but drops the distribution. That
+        separates ``iteration and noise'' from ``modeling the distribution''.
+  \item Regression is the simplest baseline (our TA asked for it): no iteration, no noise, no distribution.
+\end{itemize}
+
+\subsection*{Q: Doesn't swapping the prior change more than distribution modeling?}
+\begin{itemize}
+  \item Yes. It also changes FQL's distillation target. That is why we call this a comparison of priors and
+        then test the mechanism directly (Effects 1 and 2, spread-matched MIP).
+\end{itemize}
+
+\subsection*{Q: Flow wins scene by a lot. If scene is not multimodal, why?}
+\begin{itemize}
+  \item Effect 1: the deterministic policies stall at contacts. Flow's randomness gets it unstuck.
+  \item Proof: zero out flow's $z$ and it falls to MIP's level (0.41); add noise to MIP and it rises (0.71).
+\end{itemize}
+
+\subsection*{Q: Why does flow lose on antmaze?}
+\begin{itemize}
+  \item Effect 2: at $\alpha = 10$ the policy must match a target that varies with $z$, and that costs return.
+  \item With one target per state, flow reaches 0.94 (last-3). Spread-matched MIP at flow's spread drops to
+        0.76, close to flow's 0.74.
+  \item Noise at deployment does not help on antmaze, because the ant's stalls are physical.
+\end{itemize}
+
+\subsection*{Q: Isn't the noise just exploration?}
+\begin{itemize}
+  \item No new data is collected (offline RL), so it is not exploration in the usual sense.
+  \item It helps at test time by breaking deterministic loops, which is why it matters exactly where stalls
+        are escapable (contacts, maze walls).
+\end{itemize}
+
+\subsection*{Q: Why $\alpha = 3$ on pointmaze?}
+\begin{itemize}
+  \item FQL published no pointmaze settings. We first borrowed antmaze's $\alpha = 10$, and flow trained
+        badly (0.41 on medium). At $\alpha = 3$ flow reaches 1.00, so all pointmaze results use $\alpha = 3$ for
+        every prior.
+  \item This is also why the $\alpha$ claim (``no $\alpha$ lets a loser catch up'') is stated for scene and
+        antmaze only: on pointmaze, $\alpha$ changes the winner.
+\end{itemize}
+
+\subsection*{Q: Did you tune $\alpha$ per prior?}
+\begin{itemize}
+  \item Partly. Single-seed sweeps on scene and antmaze for the losing priors; none caught up (numbers in 3.3).
+  \item A full per-prior sweep with 3 seeds is future work.
+\end{itemize}
+
+\subsection*{Q: How sure are you that only pointmaze is multimodal?}
+\begin{itemize}
+  \item The centroid gap ordering holds with 5, 10 and 20 neighbors.
+  \item It is a heuristic on standardized observations; a different state distance could shift values, but
+        pointmaze stays well above the single-Gaussian reference everywhere.
+\end{itemize}
+
+\subsection*{Q: Why does stochastic MIP add so little spread?}
+\begin{itemize}
+  \item Its second step was trained to remove exactly the noise it is fed, so it shrinks most of it away.
+  \item Feeding more noise (a $t^* = 0.75$ variant on scene) made it a stronger denoiser: spread fell to 0.015
+        and success to 0.36. That is why the controlled test adds noise to the output instead.
+\end{itemize}
+
+\subsection*{Q: Why do the tables use different metrics?}
+\begin{itemize}
+  \item Everything is last-3 except Effect 1. Effect 1 re-runs saved checkpoints under new sampling modes,
+        which the training evaluations never did, so it averages over checkpoints.
+\end{itemize}
+
+\subsection*{Q: How noisy are the results?}
+\begin{itemize}
+  \item 3 seeds everywhere on the poster. Seed std ranges from 0.00 to 0.15.
+  \item The noisiest number is antmaze $\sigma = 0.18$ (0.76 $\pm$ 0.15, one late collapse).
+  \item $\alpha$ sweeps are one seed.
+\end{itemize}
+
+\subsection*{Q: Is ``spread, not distribution'' proven?}
+\begin{itemize}
+  \item On the mazes, yes in the strong sense: plain Gaussian noise of flow's size ties flow.
+  \item On scene, spread explains about three quarters; the rest is unexplained (likely the shape of flow's
+        spread).
+  \item On antmaze, spread explains most of the penalty on last-3, about half on mean over evaluations.
+\end{itemize}
+
+\subsection*{Q: What would you do next?}
+\begin{itemize}
+  \item More seeds for antmaze $\sigma = 0.18$, to pin down how much of the penalty spread explains.
+  \item Match spread per state instead of on average, to test the ``shape'' part directly.
+  \item Tune $\alpha$ per prior with 3 seeds.
+  \item More multimodal datasets (pointmaze-giant is also multimodal: gap 1.02, 9.6\% of states above 2).
+\end{itemize}
+
+\subsection*{Q: What are the limitations?}
+\begin{itemize}
+  \item Five datasets, only two of them multimodal, both pointmaze.
+  \item 3 seeds; $\alpha$ sweeps on one seed.
+  \item Spread matched on average, not per state.
+  \item One base method (FQL).
+\end{itemize}
+
+\subsection*{Q: How much compute?}
+\begin{itemize}
+  \item 109 training runs plus analysis jobs, about 137 A10G GPU-hours on Modal, about \$150.
+  \item A 1M-step run takes about 40--120 minutes depending on the dataset.
+\end{itemize}
+
+\subsection*{Q: What is surprising here?}
+\begin{itemize}
+  \item Plain Gaussian noise matches flow on the multimodal mazes, where flow ``should'' win by modeling modes.
+  \item Setting flow's $z = 0$ at test time hurts it, the opposite of Much Ado's BC result.
+  \item The same spread that helps on scene hurts on antmaze.
+\end{itemize}
+
+\newpage
+\section{Number sheet}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{p{0.44\linewidth}r}
+  \toprule
+  \textbf{Main results (last-3, 3 seeds)} & \textbf{flow / MIP / regression} \\
+  \midrule
+  cube-single       & 0.94 / 0.89 / 0.91 \\
+  scene-play        & 0.77 / 0.43 / 0.44 \\
+  antmaze-large     & 0.74 / 0.90 / 0.93 \\
+  pointmaze-medium  & 1.00 / 0.82 / 0.83 \\
+  pointmaze-large   & 0.15 / 0.06 / 0.00 \\
+  zero evals from 200k (of 51), medium / large & 0/2/4 \; / \; 4/47/50 \\
+  \midrule
+  \textbf{Multimodality (centroid gap, \% states $>$ 2)} & \\
+  \midrule
+  antmaze / cube / scene & 0.66 / 0.73 / 0.81 \quad 0 / 2 / 2\% \\
+  pointmaze medium / large & 0.98 / 1.03 \quad 7.4 / 7.9\% \\
+  one Gaussian (reference) & 0.61 \quad 0\% \\
+  \midrule
+  \textbf{Effect 1 (mean over checkpoints)} & \textbf{scene / pointmaze-m / antmaze} \\
+  \midrule
+  flow: random $z$ $\to$ $z = 0$ & 0.77$\to$0.41 / 1.00$\to$0.42 / 0.74$\to$0.61 \\
+  MIP: as trained $\to$ + noise & 0.42$\to$0.71 / 0.91$\to$1.00 / 0.92$\to$0.91 \\
+  regression: as trained $\to$ + noise & 0.54$\to$0.77 / 0.93$\to$1.00 / 0.87$\to$0.87 \\
+  noise std & 0.1 / 0.5 / 0.15 \\
+  scene stalled steps in failed episodes, deterministic / noisy & 55--59\% / 9--12\% \\
+  scene longest stall, deterministic / noisy & 330--356 / 14--20 of 750 steps \\
+  \midrule
+  \textbf{Effect 2 (last-3)} & \textbf{flow / $z{=}0$ target / MIP / regression} \\
+  \midrule
+  antmaze-large & 0.74 / 0.94 / 0.90 / 0.93 \\
+  scene-play    & 0.77 / 0.46 / 0.43 / 0.44 \\
+  distillation loss, flow vs MIP & 0.020 vs 0.022 \\
+  \midrule
+  \textbf{Spread-matched MIP (last-3)} & \textbf{$\sigma$: spread-matched vs flow} \\
+  \midrule
+  pointmaze-medium & 0.48: 1.00 vs 1.00 \\
+  pointmaze-large  & 0.5: 0.12 vs 0.15 \\
+  scene            & 0.06 / 0.1 / 0.15: 0.56 / 0.68 / 0.63 vs 0.77 \\
+  antmaze          & 0.14 / 0.18: 0.86 / 0.76 vs 0.74 (MIP 0.90) \\
+  stochastic MIP spread & 0.04--0.11 \\
+  \midrule
+  \textbf{Spreads (deployed one-step policy)} & \\
+  \midrule
+  flow: scene / antmaze / pointmaze & 0.060 / 0.138 / 0.48--0.50 \\
+  MIP, regression & $<$ 0.01 \\
+  \midrule
+  \textbf{Compute} & \\
+  \midrule
+  training runs / GPU-hours / cost & 109 / $\sim$137 A10G / $\sim$\$150 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

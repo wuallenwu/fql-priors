@@ -6,7 +6,7 @@ explains the differences? Original hypothesis: distribution learning matters mor
 so flow >= MIP >= regression on multimodal data and a near-tie on unimodal data.
 
 Status: all approved experiments are done, nothing is running on Modal, 109 training runs plus the
-analysis jobs, about 136 A10G GPU-hours (roughly $150 of the $500 team credit). Remaining work is
+analysis jobs, about 137 A10G GPU-hours (roughly $150 of the $500 team credit). Remaining work is
 the video (Dec 1), poster (Dec 2/4) and final report (Dec 8). Full per-run record: `EXPERIMENTS.md`.
 
 ## 1. Timeline

@@ -59,7 +59,8 @@ for name in args.names:
     train = np.load(f'{args.data}/{name}.npz')
     val = np.load(f'{args.data}/{name}-val.npz')
     rng = np.random.default_rng(0)
-    q_idx = rng.choice(len(val['observations']), args.n_states, replace=False)
+    n = min(args.n_states, len(val['observations']))  # small datasets (D4RL human demos) hold out fewer
+    q_idx = rng.choice(len(val['observations']), n, replace=False)
     nb_idx, nb_dist = knn(train['observations'], val['observations'][q_idx], args.k)
     acts = train['actions'][nb_idx]  # (n, k, adim)
 
@@ -73,14 +74,14 @@ for name in args.names:
 
     # Nulls: k random dataset actions (no state conditioning), and k samples from one isotropic Gaussian
     # (a single noisy mode) for the centroid gap, which is scale-free.
-    rand = train['actions'][rng.choice(len(train['actions']), (args.n_states, args.k))]
-    g = rng.standard_normal((args.n_states, args.k, acts.shape[-1]))
+    rand = train['actions'][rng.choice(len(train['actions']), (n, args.k))]
+    g = rng.standard_normal((n, args.k, acts.shape[-1]))
     g_pair = np.linalg.norm(g[:, :, None] - g[:, None], axis=-1)
     np.einsum('nii->ni', g_pair)[:] = np.inf
     g_gap = np.linalg.norm(g - g.mean(1, keepdims=True), axis=-1).min(1) / g_pair.min(2).mean(1)
     rows.append(
         {
-            'dataset': name, 'adim': acts.shape[-1], 'n_states': args.n_states, 'k': args.k,
+            'dataset': name, 'adim': acts.shape[-1], 'n_states': n, 'k': args.k,
             'local_spread': local_spread.mean(), 'global_spread': train['actions'].std(0).mean(),
             'random_k_spread': rand.std(1).mean(),
             'centroid_gap': centroid_gap.mean(), 'centroid_gap_median': np.median(centroid_gap),

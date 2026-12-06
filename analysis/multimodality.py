@@ -27,7 +27,13 @@ p.add_argument('--names', nargs='+', required=True)
 p.add_argument('--n_states', type=int, default=1024)
 p.add_argument('--k', type=int, default=10)
 p.add_argument('--out', default='results/multimodality')
+p.add_argument('--download', action='store_true', help='download any missing <name>.npz / -val.npz into --data first')
 args = p.parse_args()
+
+if args.download:
+    import ogbench
+
+    ogbench.download_datasets(args.names, args.data)
 
 
 def knn(train_obs, query_obs, k, chunk=50_000):

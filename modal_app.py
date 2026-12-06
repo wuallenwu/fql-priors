@@ -147,3 +147,9 @@ def stuck(args: str):
 def eval_sampling(args: str):
     """modal run modal_app.py::eval_sampling --args "--runs '/vol/exp/fql/midway/<env>/flow/sd*' --out /vol/analysis/x.csv"."""
     analyze.remote('analysis/eval_sampling.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def multimodality(args: str):
+    """modal run modal_app.py::multimodality --args "--data /vol/ogbench/data --download --names <ds> --out /vol/analysis/x"."""
+    analyze.remote('analysis/multimodality.py', shlex.split(args))

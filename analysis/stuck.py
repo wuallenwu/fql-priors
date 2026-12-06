@@ -1,8 +1,9 @@
 """Stall analysis: does a deterministic one-step policy get stuck in closed loop? (scene-decline follow-up)
 
 For each checkpoint and deployment mode (same modes as eval_sampling.py: stochastic, zero, noise<s>; plus fixedz, one
-z ~ N(0, I) drawn per episode and held, and stallnoise<s>, action noise of std s only on steps where the windowed test
-below says the last `window` steps were stalled), run episodes and record per episode:
+z ~ N(0, I) drawn per episode and held, stallnoise<s>, action noise of std s only on steps where the windowed test
+below says the last `window` steps were stalled, and movenoise<s>, the complement: noise on every other step), run
+episodes and record per episode:
   success        info['success'] at the last step
   length         steps
   stuck_frac     fraction of steps whose standardized state change is below `stuck_eps` x the dataset's median
@@ -12,7 +13,7 @@ below says the last `window` steps were stalled), run episodes and record per ep
                  `window` steps is below `stuck_eps` x window x that median (robust to action-noise jitter)
   longest_stuck_w  longest run of such windowed steps
   act_change     mean standardized change of the action between consecutive steps (0 = repeating the same action)
-  noise_frac     fraction of steps on which stallnoise<s> added noise (0 for the other modes)
+  noise_frac     fraction of steps on which stallnoise<s> / movenoise<s> added noise (0 for the other modes)
   stall_obs      observation (the --dims) at the start of the longest windowed stall, space-separated (empty if none)
   visit_obs      observation at one uniformly random step of the episode (control for stall_obs)
 One CSV row per (run, checkpoint step, mode, episode). `--dims` restricts the state-change measure to those
@@ -89,16 +90,18 @@ class Sampler:
             a = onestep(self.agent, obs, jnp.zeros(shape))
         elif self.mode == 'fixedz':
             a = onestep(self.agent, obs, jnp.asarray(self.z))
-        elif self.mode.startswith('stallnoise'):
+        elif self.mode.startswith(('stallnoise', 'movenoise')):
             # Same windowed test as stuck_frac_w, on the last `window` observed states.
             z_seed, eps_seed = jax.random.split(seed)
             a = onestep(self.agent, obs, jax.random.normal(z_seed, shape))
             self.history.append(np.asarray(observations)[dims])
             W = args.window
-            if len(self.history) > W and np.linalg.norm((self.history[-1] - self.history[-1 - W]) / obs_sd) < (
+            stalled = len(self.history) > W and np.linalg.norm((self.history[-1] - self.history[-1 - W]) / obs_sd) < (
                 self.stall_thresh
-            ):
-                a = a + float(self.mode[len('stallnoise') :]) * jax.random.normal(eps_seed, shape)
+            )
+            prefix = 'stallnoise' if self.mode.startswith('stallnoise') else 'movenoise'
+            if stalled == (prefix == 'stallnoise'):
+                a = a + float(self.mode[len(prefix) :]) * jax.random.normal(eps_seed, shape)
                 self.noise_counts[-1] += 1
         elif self.mode.startswith('noise'):
             z_seed, eps_seed = jax.random.split(seed)

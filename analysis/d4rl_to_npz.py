@@ -1,4 +1,4 @@
-"""Download D4RL hdf5 datasets and write <name>.npz / <name>-val.npz (observations, actions) for multimodality.py.
+"""Download D4RL hdf5 datasets and write <name>.npz / <name>-val.npz (observations, actions, episodes) for multimodality.py.
 
 No d4rl / mujoco-py needed. Episodes end at `timeouts` or `terminals`; a random 10% of episodes (at least 1) go to
 the val file, so val states come from episodes the k-NN never sees.
@@ -45,8 +45,8 @@ for name in args.names:
     n_ep = episode.max() + 1
     val_eps = np.random.default_rng(0).choice(n_ep, max(1, n_ep // 10), replace=False)
     is_val = np.isin(episode, val_eps)
-    np.savez(f'{args.data}/{name}.npz', observations=obs[~is_val], actions=acts[~is_val])
-    np.savez(f'{args.data}/{name}-val.npz', observations=obs[is_val], actions=acts[is_val])
+    np.savez(f'{args.data}/{name}.npz', observations=obs[~is_val], actions=acts[~is_val], episodes=episode[~is_val])
+    np.savez(f'{args.data}/{name}-val.npz', observations=obs[is_val], actions=acts[is_val], episodes=episode[is_val])
     print(
         f'{name}: {len(obs)} transitions, {n_ep} episodes ({len(val_eps)} val), obs {obs.shape[1]}, act {acts.shape[1]}'
     )

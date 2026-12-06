@@ -9,8 +9,8 @@ analysis/action_support.py) and look at the actions taken there:
                   a regression prior would output.
   state_dist      mean standardized distance to the k neighbor states (sanity: neighbors are actually close)
 With --distinct_episodes (needs an `episodes` array, written by d4rl_to_npz.py), the k neighbors are the nearest
-states from k different episodes (searched among the 20k nearest), so consecutive steps of one trajectory cannot
-fill the neighborhood.
+states from k different episodes (searched among the 100k nearest; states with fewer are skipped), so consecutive
+steps of one trajectory cannot fill the neighborhood.
 
     python analysis/multimodality.py --data <dir with <name>.npz and <name>-val.npz> --names scene-play-v0 antmaze-large-navigate-v0
 """
@@ -66,15 +66,17 @@ for name in args.names:
     n = min(args.n_states, len(val['observations']))  # small datasets (D4RL human demos) hold out fewer
     q_idx = rng.choice(len(val['observations']), n, replace=False)
     if args.distinct_episodes:
-        cand_idx, cand_dist = knn(train['observations'], val['observations'][q_idx], 20 * args.k)
+        cand_idx, cand_dist = knn(train['observations'], val['observations'][q_idx], 100 * args.k)
         nb_idx, nb_dist = [], []
         for ci, cd in zip(cand_idx, cand_dist):
             _, first = np.unique(train['episodes'][ci], return_index=True)
             keep = np.sort(first)[: args.k]  # nearest state of each episode, nearest episodes first
-            assert len(keep) == args.k, 'fewer than k distinct episodes among the candidates'
-            nb_idx.append(ci[keep])
-            nb_dist.append(cd[keep])
+            if len(keep) == args.k:  # else skip the state: fewer than k episodes among the candidates
+                nb_idx.append(ci[keep])
+                nb_dist.append(cd[keep])
+        print(f'{name}: {len(nb_idx)} of {n} states have k distinct episodes among the candidates', flush=True)
         nb_idx, nb_dist = np.stack(nb_idx), np.stack(nb_dist)
+        n = len(nb_idx)
     else:
         nb_idx, nb_dist = knn(train['observations'], val['observations'][q_idx], args.k)
     acts = train['actions'][nb_idx]  # (n, k, adim)

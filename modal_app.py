@@ -81,6 +81,7 @@ PUBLISHED_FLAGS = {
     # Not in FQL's paper; antmaze's navigation flags borrowed as a starting point (see EXPERIMENTS.md).
     'pointmaze-medium-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
     'pointmaze-large-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
+    'puzzle-4x4-play-singletask-v0': '--agent.alpha=1000',
 }
 
 

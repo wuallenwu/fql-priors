@@ -1,0 +1,2 @@
+dataset,adim,n_states,k,local_spread,global_spread,random_k_spread,centroid_gap,centroid_gap_median,frac_gap_gt_2,gaussian_gap,gaussian_frac_gap_gt_2,state_dist
+puzzle-4x4-play-v0,4,1024,5,0.17990829,0.4624654,0.38933688,0.74380195,0.6279043,0.0341796875,0.5701017219320663,0.0,4.1221337

@@ -171,3 +171,9 @@ def stall_sites(args: str):
 def d4rl_to_npz(args: str):
     """modal run modal_app.py::d4rl_to_npz --args "--data /vol/d4rl --names pen-cloned-v1 kitchen-mixed-v0"."""
     analyze.remote('analysis/d4rl_to_npz.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def robomimic_to_npz(args: str):
+    """modal run modal_app.py::robomimic_to_npz --args "--data /vol/robomimic --names lift-ph lift-mh"."""
+    analyze.remote('analysis/robomimic_to_npz.py', shlex.split(args))

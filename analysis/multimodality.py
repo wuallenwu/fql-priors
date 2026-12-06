@@ -30,6 +30,7 @@ p.add_argument('--names', nargs='+', required=True)
 p.add_argument('--n_states', type=int, default=1024)
 p.add_argument('--k', type=int, default=10)
 p.add_argument('--out', default='results/multimodality')
+p.add_argument('--action_dims', default='', help='only these action dims, e.g. 0,1,2,3 (default: all)')
 p.add_argument('--distinct_episodes', action='store_true', help='k neighbors from k different training episodes')
 p.add_argument('--download', action='store_true', help='download any missing <name>.npz / -val.npz into --data first')
 args = p.parse_args()
@@ -62,6 +63,9 @@ rows, per_state = [], {}
 for name in args.names:
     train = np.load(f'{args.data}/{name}.npz')
     val = np.load(f'{args.data}/{name}-val.npz')
+    actions = (
+        train['actions'][:, [int(i) for i in args.action_dims.split(',')]] if args.action_dims else train['actions']
+    )
     rng = np.random.default_rng(0)
     n = min(args.n_states, len(val['observations']))  # small datasets (D4RL human demos) hold out fewer
     q_idx = rng.choice(len(val['observations']), n, replace=False)
@@ -79,7 +83,7 @@ for name in args.names:
         n = len(nb_idx)
     else:
         nb_idx, nb_dist = knn(train['observations'], val['observations'][q_idx], args.k)
-    acts = train['actions'][nb_idx]  # (n, k, adim)
+    acts = actions[nb_idx]  # (n, k, adim)
 
     local_spread = acts.std(1).mean(1)  # per state
     centroid = acts.mean(1, keepdims=True)
@@ -91,7 +95,7 @@ for name in args.names:
 
     # Nulls: k random dataset actions (no state conditioning), and k samples from one isotropic Gaussian
     # (a single noisy mode) for the centroid gap, which is scale-free.
-    rand = train['actions'][rng.choice(len(train['actions']), (n, args.k))]
+    rand = actions[rng.choice(len(actions), (n, args.k))]
     g = rng.standard_normal((n, args.k, acts.shape[-1]))
     g_pair = np.linalg.norm(g[:, :, None] - g[:, None], axis=-1)
     np.einsum('nii->ni', g_pair)[:] = np.inf
@@ -99,7 +103,7 @@ for name in args.names:
     rows.append(
         {
             'dataset': name, 'adim': acts.shape[-1], 'n_states': n, 'k': args.k,
-            'local_spread': local_spread.mean(), 'global_spread': train['actions'].std(0).mean(),
+            'local_spread': local_spread.mean(), 'global_spread': actions.std(0).mean(),
             'random_k_spread': rand.std(1).mean(),
             'centroid_gap': centroid_gap.mean(), 'centroid_gap_median': np.median(centroid_gap),
             'frac_gap_gt_2': (centroid_gap > 2).mean(),

@@ -159,3 +159,9 @@ def multimodality(args: str):
 def q_accuracy(args: str):
     """modal run modal_app.py::q_accuracy --args "--runs '/vol/exp/fql/midway/<env>/*/sd*' --out /vol/analysis/x.csv"."""
     analyze.remote('analysis/q_accuracy.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def stall_sites(args: str):
+    """modal run modal_app.py::stall_sites --args "--csvs '/vol/analysis/x_*.csv' --dataset <ds> --data /vol/ogbench/data --out /vol/analysis/y"."""
+    analyze.remote('analysis/stall_sites.py', shlex.split(args))

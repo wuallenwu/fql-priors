@@ -13,6 +13,8 @@ below says the last `window` steps were stalled), run episodes and record per ep
   longest_stuck_w  longest run of such windowed steps
   act_change     mean standardized change of the action between consecutive steps (0 = repeating the same action)
   noise_frac     fraction of steps on which stallnoise<s> added noise (0 for the other modes)
+  stall_obs      observation (the --dims) at the start of the longest windowed stall, space-separated (empty if none)
+  visit_obs      observation at one uniformly random step of the episode (control for stall_obs)
 One CSV row per (run, checkpoint step, mode, episode). `--dims` restricts the state-change measure to those
 observation dims (0,1 = xy on antmaze, whose joint / velocity dims oscillate every step and swamp the metric).
 
@@ -129,6 +131,20 @@ def longest_run(mask):
     return best
 
 
+def longest_start(mask):
+    """Index where the longest run of True starts (None if no True)."""
+    best, start, cur = 0, None, 0
+    for t, m in enumerate(mask):
+        cur = cur + 1 if m else 0
+        if cur > best:
+            best, start = cur, t - cur + 1
+    return start
+
+
+def fmt_obs(o):
+    return ' '.join(f'{x:.4f}' for x in o)
+
+
 rows = []
 for env_name, env_runs in by_env.items():
     _, eval_env, train, _ = make_env_and_datasets(env_name)
@@ -149,6 +165,7 @@ for env_name, env_runs in by_env.items():
         f'stuck below {args.stuck_eps * median_change:.3f}',
         flush=True,
     )
+    site_rng = np.random.default_rng(0)
     for d, flags in env_runs:
         config = ml_collections.ConfigDict(flags['agent'])
         agent = agents[config['agent_name']].create(flags['seed'], ex_obs, ex_act, config)
@@ -167,6 +184,7 @@ for env_name, env_runs in by_env.items():
                     W = args.window
                     disp = np.linalg.norm((obs[W:] - obs[:-W]) / obs_sd, axis=1) if len(obs) > W else np.zeros(0)
                     stuck_w = disp < args.stuck_eps * W * median_change
+                    t0 = longest_start(stuck_w)
                     rows.append(
                         {
                             'env': env_name, 'prior': config['prior'], 'alpha': config['alpha'], 'seed': flags['seed'],
@@ -175,7 +193,9 @@ for env_name, env_runs in by_env.items():
                             'stuck_frac_w': float(stuck_w.mean()) if len(stuck_w) else 0.0,
                             'longest_stuck_w': longest_run(stuck_w),
                             'act_change': float(np.linalg.norm(np.diff(acts, axis=0) / act_sd, axis=1).mean()),
-                            'noise_frac': sampler.noise_counts[i] / len(obs), 'run': d,
+                            'noise_frac': sampler.noise_counts[i] / len(obs),
+                            'stall_obs': fmt_obs(obs[t0]) if t0 is not None else '',
+                            'visit_obs': fmt_obs(obs[site_rng.integers(len(obs))]), 'run': d,
                         }
                     )  # fmt: skip
                 r = rows[-args.num_episodes :]

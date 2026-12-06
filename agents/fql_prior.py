@@ -166,7 +166,11 @@ class FQLPriorAgent(flax.struct.PyTreeNode):
             return self.total_loss(batch, grad_params, rng=rng)
 
         new_network, info = self.network.apply_loss_fn(loss_fn=loss_fn)
-        self.target_update(new_network, 'critic')
+        if self.config.get('freeze_critic', False):
+            # Keep the (restored) critic and its target fixed; only the prior and the one-step policy train.
+            new_network.params['modules_critic'] = self.network.params['modules_critic']
+        else:
+            self.target_update(new_network, 'critic')
 
         return self.replace(network=new_network, rng=new_rng), info
 
@@ -323,6 +327,7 @@ def get_config():
             mip_sample_noise=False,  # MIP sampler: add (1 - t*) z to the second step's input (stochastic MIP).
             mip_noise_std=0.0,  # MIP sampler: std of Gaussian noise added to the output (spread-matched MIP).
             distill_z='random',  # Noise for distillation / deployment: 'random' (FQL default) or 'zero'.
+            freeze_critic=False,  # Do not update the critic or its target (with --restore_path: critic-drift test).
             normalize_q_loss=False,  # Whether to normalize the Q loss.
             encoder=ml_collections.config_dict.placeholder(str),  # Visual encoder name (None, 'impala_small', etc.).
         )

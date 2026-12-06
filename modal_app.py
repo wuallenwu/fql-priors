@@ -153,3 +153,9 @@ def eval_sampling(args: str):
 def multimodality(args: str):
     """modal run modal_app.py::multimodality --args "--data /vol/ogbench/data --download --names <ds> --out /vol/analysis/x"."""
     analyze.remote('analysis/multimodality.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def q_accuracy(args: str):
+    """modal run modal_app.py::q_accuracy --args "--runs '/vol/exp/fql/midway/<env>/*/sd*' --out /vol/analysis/x.csv"."""
+    analyze.remote('analysis/q_accuracy.py', shlex.split(args))

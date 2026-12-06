@@ -1,7 +1,8 @@
 """Stall analysis: does a deterministic one-step policy get stuck in closed loop? (scene-decline follow-up)
 
-For each checkpoint and deployment mode (same modes as eval_sampling.py: stochastic, zero, noise<s>), run episodes and
-record per episode:
+For each checkpoint and deployment mode (same modes as eval_sampling.py: stochastic, zero, noise<s>; plus fixedz, one
+z ~ N(0, I) drawn per episode and held, and stallnoise<s>, action noise of std s only on steps where the windowed test
+below says the last `window` steps were stalled), run episodes and record per episode:
   success        info['success'] at the last step
   length         steps
   stuck_frac     fraction of steps whose standardized state change is below `stuck_eps` x the dataset's median
@@ -11,6 +12,7 @@ record per episode:
                  `window` steps is below `stuck_eps` x window x that median (robust to action-noise jitter)
   longest_stuck_w  longest run of such windowed steps
   act_change     mean standardized change of the action between consecutive steps (0 = repeating the same action)
+  noise_frac     fraction of steps on which stallnoise<s> added noise (0 for the other modes)
 One CSV row per (run, checkpoint step, mode, episode). `--dims` restricts the state-change measure to those
 observation dims (0,1 = xy on antmaze, whose joint / velocity dims oscillate every step and swamp the metric).
 
@@ -61,10 +63,20 @@ def onestep(agent, observations, noises):
 
 
 class Sampler:
-    """Stands in for the agent in evaluate(): same sample_actions signature, fixed noise strategy."""
+    """Stands in for the agent in evaluate(): same sample_actions signature, fixed noise strategy.
 
-    def __init__(self, agent, mode):
-        self.agent, self.mode = agent, mode
+    reset() is called at each env.reset (see OnReset) to start a new episode's state (fixed z, stall history).
+    """
+
+    def __init__(self, agent, mode, stall_thresh):
+        self.agent, self.mode, self.stall_thresh = agent, mode, stall_thresh
+        self.rng = np.random.default_rng(0)
+        self.noise_counts = []
+
+    def reset(self):
+        self.z = self.rng.standard_normal(self.agent.config['action_dim']).astype(np.float32)
+        self.history = []
+        self.noise_counts.append(0)
 
     def sample_actions(self, observations, seed=None, temperature=0.0):
         obs = jnp.asarray(observations)
@@ -73,6 +85,19 @@ class Sampler:
             a = onestep(self.agent, obs, jax.random.normal(seed, shape))
         elif self.mode == 'zero':
             a = onestep(self.agent, obs, jnp.zeros(shape))
+        elif self.mode == 'fixedz':
+            a = onestep(self.agent, obs, jnp.asarray(self.z))
+        elif self.mode.startswith('stallnoise'):
+            # Same windowed test as stuck_frac_w, on the last `window` observed states.
+            z_seed, eps_seed = jax.random.split(seed)
+            a = onestep(self.agent, obs, jax.random.normal(z_seed, shape))
+            self.history.append(np.asarray(observations)[dims])
+            W = args.window
+            if len(self.history) > W and np.linalg.norm((self.history[-1] - self.history[-1 - W]) / obs_sd) < (
+                self.stall_thresh
+            ):
+                a = a + float(self.mode[len('stallnoise') :]) * jax.random.normal(eps_seed, shape)
+                self.noise_counts[-1] += 1
         elif self.mode.startswith('noise'):
             z_seed, eps_seed = jax.random.split(seed)
             a = onestep(self.agent, obs, jax.random.normal(z_seed, shape))
@@ -80,6 +105,20 @@ class Sampler:
         else:
             raise ValueError(self.mode)
         return jnp.clip(a, -1, 1)
+
+
+class OnReset:
+    """Env wrapper that calls fn() before every reset, so the sampler knows when an episode starts."""
+
+    def __init__(self, env, fn):
+        self.env, self.fn = env, fn
+
+    def reset(self, **kwargs):
+        self.fn()
+        return self.env.reset(**kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self.env, name)
 
 
 def longest_run(mask):
@@ -118,7 +157,8 @@ for env_name, env_runs in by_env.items():
                 continue
             agent = restore_agent(agent, d, step)
             for mode in args.modes.split(','):
-                _, trajs, _ = evaluate(Sampler(agent, mode), eval_env, num_eval_episodes=args.num_episodes)
+                sampler = Sampler(agent, mode, args.stuck_eps * args.window * median_change)
+                _, trajs, _ = evaluate(sampler, OnReset(eval_env, sampler.reset), num_eval_episodes=args.num_episodes)
                 for i, traj in enumerate(trajs):
                     obs = np.asarray(traj['observation'])[:, dims]
                     acts = np.asarray(traj['action'])
@@ -134,7 +174,8 @@ for env_name, env_runs in by_env.items():
                             'length': len(obs), 'stuck_frac': float(stuck.mean()), 'longest_stuck': longest_run(stuck),
                             'stuck_frac_w': float(stuck_w.mean()) if len(stuck_w) else 0.0,
                             'longest_stuck_w': longest_run(stuck_w),
-                            'act_change': float(np.linalg.norm(np.diff(acts, axis=0) / act_sd, axis=1).mean()), 'run': d,
+                            'act_change': float(np.linalg.norm(np.diff(acts, axis=0) / act_sd, axis=1).mean()),
+                            'noise_frac': sampler.noise_counts[i] / len(obs), 'run': d,
                         }
                     )  # fmt: skip
                 r = rows[-args.num_episodes :]

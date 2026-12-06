@@ -165,3 +165,9 @@ def q_accuracy(args: str):
 def stall_sites(args: str):
     """modal run modal_app.py::stall_sites --args "--csvs '/vol/analysis/x_*.csv' --dataset <ds> --data /vol/ogbench/data --out /vol/analysis/y"."""
     analyze.remote('analysis/stall_sites.py', shlex.split(args))
+
+
+@app.local_entrypoint()
+def d4rl_to_npz(args: str):
+    """modal run modal_app.py::d4rl_to_npz --args "--data /vol/d4rl --names pen-cloned-v1 kitchen-mixed-v0"."""
+    analyze.remote('analysis/d4rl_to_npz.py', shlex.split(args))

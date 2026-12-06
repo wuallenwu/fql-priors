@@ -10,6 +10,7 @@ distrax
 ml_collections
 wandb==0.28.2  # 0.29+ rejects wandb.Settings(start_method=...) used in utils/log_utils.py
 matplotlib
+h5py  # analysis/d4rl_to_npz.py reads D4RL hdf5 files (screen only; no d4rl install)
 moviepy
 tqdm
 absl-py

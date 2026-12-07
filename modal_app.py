@@ -82,6 +82,7 @@ PUBLISHED_FLAGS = {
     'pointmaze-medium-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
     'pointmaze-large-navigate-singletask-v0': '--agent.q_agg=min --agent.alpha=10',
     'puzzle-4x4-play-singletask-v0': '--agent.alpha=1000',
+    'puzzle-4x4-play-singletask-task1-v0': '--agent.alpha=1000',  # FQL uses one alpha per env, all tasks
 }
 
 

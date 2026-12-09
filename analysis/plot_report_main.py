@@ -30,13 +30,13 @@ ENVS = [
         'pointmaze-large-navigate-v0',
     ),
     (
-        'puzzle-4x4\ntask1',
+        'puzzle-4x4\ntask 1',
         'results/puzzle4x4_task1_csv/puzzle/{prior}/sd*',
         'results/multimodality_screen2/multimodality.csv',
         'puzzle-4x4-play-v0',
     ),
     (
-        'puzzle-4x4\ntask4',
+        'puzzle-4x4\ntask 4',
         'results/puzzle4x4_csv/puzzle/{prior}/sd*',
         'results/multimodality_screen2/multimodality.csv',
         'puzzle-4x4-play-v0',

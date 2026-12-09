@@ -2,7 +2,7 @@
 
     python analysis/plot_report_main.py --out report/figs/main_results.pdf
 
-Bottom: per-seed score = mean of the last 3 evals; bar = mean over seeds, error bar = std, dots = seeds (as in
+Bottom: per-seed score = mean of the last 3 evals; bar = mean over seeds, error bar = sample std (ddof=1), dots = seeds (as in
 plot_summary_all.py), now including both puzzle-4x4 tasks. Top: % of 1024 held-out states with centroid gap > 2
 (analysis/multimodality.py, k = 10, all action dims); the two puzzle tasks share one dataset, so one value.
 """
@@ -82,9 +82,9 @@ for j, prior in enumerate(PRIORS):
             scores.append(np.mean([float(r['evaluation/success']) for r in rows[-3:]]))
         x = i + (j - 1) * width
         ax.bar(x, np.mean(scores), width * 0.9, color=COLORS[prior], label=prior if i == 0 else None)
-        ax.errorbar(x, np.mean(scores), yerr=np.std(scores), color='black', capsize=2, lw=0.8)
+        ax.errorbar(x, np.mean(scores), yerr=np.std(scores, ddof=1), color='black', capsize=2, lw=0.8)
         ax.scatter(np.full(len(scores), x), scores, color='black', s=5, zorder=3)
-        print(f'{label!r:24s} {prior:10s} n={len(scores)} last-3 {np.mean(scores):.2f} +- {np.std(scores):.2f}')
+        print(f'{label!r:24s} {prior:10s} n={len(scores)} last-3 {np.mean(scores):.2f} +- {np.std(scores, ddof=1):.2f}')
 for a in (top, ax):
     a.axvspan(-0.5, N_MULTI - 0.5, color='#fdf1d8', zorder=0)
     a.axvline(N_MULTI - 0.5, color='black', alpha=0.25, lw=1, ls='--')

@@ -1,0 +1,157 @@
+% Presenter guide for the 3-minute video (slides.tex). Numbers are the same as presenter_guide.tex / EXPERIMENTS.md.
+% Build: latexmk -pdf slides_guide.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{cmured}{RGB}{196,18,48}
+\titleformat{\section}{\large\bfseries\color{cmured}}{\thesection}{0.8em}{}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\lbl}[1]{\textbf{#1}\ }
+\newenvironment{script}{\begin{quote}\itshape}{\end{quote}}
+
+\title{Video guide: Flow priors keep offline RL policies from getting stuck through randomness}
+\author{Daniel Guo, Allen Wu \qquad 10-703 Deep RL, 3-minute video}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{\color{cmured}How to use this}
+One section per slide. \textbf{Script} is what to say, in italics, about 435 words in total (about 2:55 at a normal
+pace, leaving room for pauses and slide changes). \textbf{Point at} is what to highlight on screen. \textbf{Numbers} are there so you can answer if you
+are unsure, not to read out. Read the scripts aloud once with a timer; if you run long, use the cuts at the end.
+
+\begin{center}
+\begin{tabular}{rlr}
+  \toprule
+  \# & slide & time \\
+  \midrule
+  1 & Title & 0:07 \\
+  2 & Motivation & 0:20 \\
+  3 & Setup & 0:22 \\
+  4 & Multimodality analysis & 0:12 \\
+  5 & Main results & 0:14 \\
+  6 & Effect 1 & 0:19 \\
+  7 & Where policies stall & 0:25 \\
+  8 & Effect 2 & 0:19 \\
+  9 & Giving a deterministic prior flow's spread & 0:15 \\
+  10 & Takeaways & 0:22 \\
+  \midrule
+  & total (plus $\sim$1 s per slide change) & 2:55 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section{Title (7 s)}
+\begin{script}
+Hi, we're Daniel Guo and Allen Wu. We asked what the behavior prior really contributes in Flow Q-Learning.
+\end{script}
+
+\section{Motivation (20 s)}
+\begin{script}
+Flow Q-Learning keeps its RL policy close to a flow model of the dataset's actions, and credits part of its success to that prior capturing multimodal actions. But Much Ado About Noising found that in behavior cloning, that is not why generative policies win. So does it matter in offline RL?
+\end{script}
+\lbl{Point at} the bold question.
+
+\lbl{Key point.} Our hypothesis was flow $\geq$ MIP $\geq$ regression on multimodal data, ties on unimodal data.
+You do not need to read it out.
+
+\section{Setup (22 s)}
+\begin{script}
+FQL trains a behavior prior, a critic, and a one-step policy that maximizes Q while matching the prior's output for the same noise z. We swap in three priors on the same network: flow, MIP, and regression. The key quantity is spread: how much the prior's action changes with z. Only flow has real spread.
+\end{script}
+\lbl{Point at} the blue prior box, then the ``ignores $z$'' entries in the table.
+
+\lbl{Numbers.} 5 OGBench datasets, FQL's published settings (pointmaze: $\alpha = 3$), 3 seeds $\times$ 1M steps.
+
+\section{Multimodality analysis (12 s)}
+\begin{script}
+First, which datasets are multimodal? At each state we check whether the average of nearby actions falls between groups of actions. Only the two pointmaze datasets are.
+\end{script}
+\lbl{Point at} the two red bars.
+
+\lbl{Numbers.} \% of 1024 held-out states with centroid gap $> 2$: antmaze 0.0, cube 1.6, scene 2.1,
+pointmaze-medium 7.4, pointmaze-large 7.9. One Gaussian mode gives 0\%.
+
+\section{Main results (14 s)}
+\begin{script}
+On the multimodal mazes, flow beats MIP and regression, as predicted. Elsewhere there is no fixed order: flow wins scene by a lot and loses antmaze. Tuning alpha does not change this.
+\end{script}
+\lbl{Point at} the shaded pointmaze groups, then scene (flow far ahead) and antmaze (flow behind).
+
+\lbl{Numbers} (last 3 evals, flow / MIP / regression): pointmaze-medium 1.00 / 0.82 / 0.83, pointmaze-large
+0.15 / 0.06 / 0.00, scene 0.77 / 0.43 / 0.44, cube 0.94 / 0.89 / 0.91, antmaze 0.74 / 0.90 / 0.93.
+
+\section{Effect 1: spread at deployment escapes stalls (19 s)}
+\begin{script}
+One effect we found is that action spread at deployment lets policies escape stalls. Scene isn't multimodal, yet adding noise to MIP and regression brings them much closer to flow, which multimodality can't explain. With noise, policies spend far less time stalled. On antmaze, the ant is physically stuck, so noise can't help.
+\end{script}
+\lbl{Point at} MIP vs.\ MIP + noise (0.42 $\to$ 0.71 on scene), then flow vs.\ flow $z=0$ (0.77 $\to$ 0.41).
+
+\lbl{Numbers.} Mean over checkpoints 200k--1M, not last 3 evals: the training evaluations never ran these
+sampling modes. On scene, failed episodes are stalled 55--59\% of the time without noise vs.\ 9--12\% with it.
+
+\section{Where policies stall (25 s)}
+\begin{script}
+On visuals for pointmaze-large, each dot is where a failed episode got stuck. Without enough spread, it is the same two spots every time. With flow's spread, the stalls scatter. To see if noise helps by freeing stuck policies, we added it only while the policy is stalled. On the maze, that recovers the full gain and on scene, it recovers about half.
+\end{script}
+\lbl{Point at} the two tight clusters in the MIP panels, then the scattered dots for spread-matched MIP and flow;
+end on the ``when stalled'' column.
+
+\lbl{Numbers.} About 92--96\% of deterministic stalls are at the two spots (the start corner and a corridor just
+past the first fork). Noise only when stalled: pointmaze-large MIP 0.10 $\to$ 0.34, same as noise on all steps
+(0.33); about half the gain on scene. These are a separate run from Effect 1, so values differ by a few points.
+The separate test (noise on every step except while stalled), scene MIP: success 0.63 vs 0.68 with noise on all
+steps, time stalled 36\% $\to$ 16\%, so noise that never touches a stuck policy still prevents most stalls.
+
+\section{Effect 2: a high-spread target costs return (19 s)}
+\begin{script}
+Spread also has a cost. Keeping flow's prior but distilling toward one target per state, flow on antmaze jumps to 0.94, matching MIP. So the loss comes from chasing a target that changes with the noise. On scene, the same change removes the randomness, and the policy stalls again.
+\end{script}
+\lbl{Point at} the 0.74 $\to$ 0.94 cell, then scene's 0.77 $\to$ 0.46.
+
+\lbl{Numbers.} Last 3 evals. The policy tracks flow's target as closely as MIP's (distillation loss 0.020 vs
+0.022), so this is a cost of the spread, not a failure to follow it.
+
+\section{Giving a deterministic prior flow's spread (15 s)}
+\begin{script}
+To test spread directly, we added Gaussian noise to MIP's output, matching flow's amount of spread but not its shape. This ties flow on both mazes, recovers most of the scene gap, and reproduces flow's antmaze penalty.
+\end{script}
+\lbl{Point at} the red line reaching the blue dashed line on the mazes, rising on scene, and dropping on antmaze.
+
+\lbl{Numbers} (last 3 evals). Pointmaze-medium 1.00 vs flow 1.00; pointmaze-large 0.12 vs 0.15 (within seed
+spread). Scene: 0.56 at flow's spread (0.06), best 0.68 at 0.1, vs flow 0.77, so up to about three quarters of the
+gap. Antmaze: 0.90 $\to$ 0.76 at flow's spread vs flow 0.74.
+
+\section{Takeaways (22 s)}
+\begin{script}
+So flow's distribution is not what matters; its spread is. Spread frees stuck policies rather than choosing the right mode, and costs return when the policy chases a spread-out target. Much Ado's conclusion carries over, with one difference: randomness in the sampled actions, which behavior cloning did not need, helps the RL policy. Thanks for watching.
+\end{script}
+
+\section*{\color{cmured}If you run long}
+\begin{itemize}
+  \item Say the title line over the motivation slide (saves $\sim$5 s).
+  \item Setup: drop ``Only flow has real spread''; the table shows it (saves $\sim$3 s).
+  \item Effect 2: drop ``On scene, the same change removes the randomness, and the policy stalls again'' (saves $\sim$5 s).
+\end{itemize}
+
+\section*{\color{cmured}Do not say}
+\begin{itemize}
+  \item ``Exploration.'' The data is fixed; randomness helps at test time by escaping stalls. If you need a word,
+        say ``getting unstuck.''
+  \item That stalls happen at forks. They do not (4\% of MIP's stalls are at fork cells).
+  \item That a high-spread target is ``harder to follow.'' The policy follows it as well as MIP's; the cost is
+        that the target itself is spread out.
+\end{itemize}
+
+\end{document}

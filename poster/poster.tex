@@ -7,7 +7,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[size=custom,width=121.92,height=91.44,scale=1.3]{beamerposter}
+\usepackage[size=custom,width=121.92,height=91.44,scale=1.38]{beamerposter}
 \usetheme{gemini}
 \usecolortheme{cmu}
 \usepackage{graphicx}
@@ -46,23 +46,27 @@
 \setlength{\sepwidth}{0.025\paperwidth}
 \setlength{\colwidth}{0.3\paperwidth}
 \setlength{\tabcolsep}{0.7em}
+\newlength{\colheight}  % columns are stretched to this height so blocks spread evenly down to the footer
+\setlength{\colheight}{0.80\paperheight}
 \newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
 
 \title{A behavior prior's spread, not its distribution, drives Flow Q-Learning}
-\author{Allen Wu \and Daniel Guo}
+\author{Daniel Guo \and Allen Wu}
 \institute[CMU]{Carnegie Mellon University}
 
 \footercontent{10-703 Deep Reinforcement Learning \hfill Carnegie Mellon University, Fall 2026}
 
-% \logoright{\includegraphics[height=3cm]{cmu-wordmark.png}}  % add the wordmark file to enable
+\logoleft{\includegraphics[height=7cm]{figs/cmu-wordmark.png}}
 
 \begin{document}
 \begin{frame}[t]
+\vspace*{0ex}  % gap between the title bar and the columns
 \begin{columns}[t]
 \separatorcolumn
 
 % ==================== left ====================
 \begin{column}{\colwidth}
+\begin{minipage}[t][\colheight][s]{\linewidth}
 
 \begin{block}{Motivation}
   \textbf{Flow Q-Learning} (FQL) trains a flow-matching behavior prior. The paper credits part of its gains to an expressive prior that can model multimodal actions. \textbf{Much Ado About Noising} finds that in behavior cloning (BC), generative policies succeed because of iteration and noise at training, not because they model a multimodal action distribution.
@@ -71,6 +75,7 @@
 
   The hypothesis is flow $\geq$ MIP $\geq$ regression on multimodal data and ties on unimodal data.
 \end{block}
+\vfill
 
 \begin{block}{Setup}
   \centering
@@ -103,87 +108,81 @@
 
   \raggedright
 
-  All three priors share one network; only the loss and sampler differ.
-  A prior's spread is the std of $f(s,z)$ over $z$ at fixed $s$. Because the policy is distilled toward the prior at the same z, it inherits the prior's spread. Five OGBench single-task datasets, FQL's published settings where available (pointmaze: $\alpha = 3$),
-  3 seeds $\times$ 1M steps, 137 A10G GPU-hours.
-\end{block}
-
-\begin{block}{Main Results}
-  \centering
-  \includegraphics[width=0.75\linewidth]{figs/summary_all.pdf}
-
-  \raggedright
   \begin{itemize}
-    \item \textbf{Unimodal data: the prior matters, but in no fixed order.}
-          Flow wins scene by 0.33, the deterministic priors win antmaze by 0.16, cube ties.
-    \item \textbf{Multimodal data: flow $>$ MIP $\approx$ regression, as predicted.}
-          A deterministic policy commits to one action per state e.g.\ when it leads into a wall,
-          the agent stalls and the eval scores 0.
-    \item \textbf{Not explained by $\alpha$, the critic, or off-data behavior.}
-          On scene and antmaze, no $\alpha$ lets a losing prior catch up to the winner; Q-values, TD loss and distance to the data for actions/states match across priors.
+    \item Same network for all three priors; only the loss and sampler differ.
+    \item Spread = std of $f(s,z)$ over $z$ at fixed $s$.
+    \item 5 OGBench datasets, FQL's settings when available (pointmaze: $\alpha = 3$), 3 seeds $\times$ 1M steps,
+          137 A10G GPU-hours.
   \end{itemize}
 \end{block}
+\vfill
+
+\begin{block}{Multimodality Analysis}
+  \centering
+  % share of 1024 held-out states with centroid gap > 2 (results/multimodality/multimodality.csv, k = 10)
+  \begin{tikzpicture}
+    \begin{axis}[scale only axis, width=0.8\linewidth, height=0.3\linewidth, ybar, bar width=1.3cm,
+        ymin=0, ymax=9.5, ytick={0,2,4,6,8}, ylabel={\% states with gap $>$ 2}, axis lines=left,
+        symbolic x coords={antmaze,cube,scene,pm-medium,pm-large}, xtick={antmaze,cube,scene,pm-medium,pm-large},
+        xticklabels={antmaze, cube, scene, {pointmaze-\\medium}, {pointmaze-\\large}},
+        xticklabel style={align=center, font=\footnotesize}, tick label style={font=\footnotesize},
+        label style={font=\footnotesize}, enlarge x limits=0.13,
+        nodes near coords={\pgfmathprintnumber[fixed, precision=1]{\pgfplotspointmeta}\%},
+        nodes near coords style={font=\footnotesize}]
+      \addplot[bar shift=0pt, fill=black!25, draw=none] coordinates {(antmaze,0.0) (cube,1.6) (scene,2.1)};
+      \addplot[bar shift=0pt, fill=cmured, draw=none] coordinates {(pm-medium,7.4) (pm-large,7.9)};
+    \end{axis}
+  \end{tikzpicture}
+
+  \raggedright
+  The \textbf{centroid gap} is the distance from the average of the actions taken at the 10 nearest training
+  states to the closest of those actions, relative to their spacing. A gap above 2 means the average falls
+  between groups of actions; a single Gaussian mode gives 0\%.
+\end{block}
+\end{minipage}
 \end{column}
 \separatorcolumn
 
 % ==================== middle ====================
 \begin{column}{\colwidth}
+\begin{minipage}[t][\colheight][s]{\linewidth}
 
-\begin{block}{Only pointmaze is multimodal}
+\begin{block}{Main Results}
   \centering
-  \begin{tabular}{lcc}
-    \toprule
-    \textbf{dataset} & \textbf{centroid gap} & \textbf{states with gap $>$ 2} \\
-    \midrule
-    antmaze-large-navigate    & 0.66 & 0\% \\
-    cube-single-play          & 0.73 & 2\% \\
-    scene-play                & 0.81 & 2\% \\
-    pointmaze-medium-navigate & 0.98 & 7.4\% \\
-    pointmaze-large-navigate  & 1.03 & 7.9\% \\
-    \midrule
-    one Gaussian mode (reference) & 0.61 & 0\% \\
-    \bottomrule
-  \end{tabular}
+  \includegraphics[width=\linewidth]{figs/summary_all.pdf}
 
   \raggedright
-  For 1024 held-out states, take the 10 nearest training states and their actions. The
-  centroid gap is the distance from their mean to the nearest of them, divided by the
-  average nearest-neighbor distance among the 10. One mode gives $\approx 0.6$; above 2 the mean
-  sits between clusters. Pointmaze observes only 2-D position, so paths
-  heading different ways share states; the more informed states of antmaze, cube and scene distinguish between them.
+  The gaps are not explained by $\alpha$, the critic, or drift from the data. On scene and antmaze, no $\alpha$
+  lets the worse-performing priors catch up to the best one, and Q-values, TD loss, and distance to the data
+  on actions and states match across priors.
 \end{block}
+\vfill
 
 \begin{alertblock}{Effect 1: spread at deployment escapes stalls}
   \centering
   {\setlength{\tabcolsep}{0.35em}
   \begin{tabular}{lccc}
     \toprule
-    \textbf{same checkpoints, sampling as} & \textbf{scene} & \textbf{pointmaze} & \textbf{antmaze} \\
+    \textbf{Sampling Methods} & \textbf{scene} & \textbf{pointmaze} & \textbf{antmaze} \\
+    {\footnotesize action-noise std} & {\footnotesize 0.1} & {\footnotesize 0.5} & {\footnotesize 0.15} \\
     \midrule
-    flow, $z \sim \mathcal{N}(0,I)$          & 0.77 & 1.00 & 0.74 \\
-    flow, $z = 0$                            & \textbf{0.41} & \textbf{0.42} & 0.61 \\
-    MIP                                     & 0.42 & 0.91 & 0.92 \\
-    MIP $+$ action noise             & \textbf{0.71} & \textbf{1.00} & 0.91 \\
+    flow, $z \sim \mathcal{N}(0,I)$          & \textbf{0.77} & \textbf{1.00} & 0.74 \\
+    flow, $z = 0$                            & 0.41 & 0.42 & 0.61 \\
+    MIP                                     & 0.42 & 0.91 & \textbf{0.92} \\
+    MIP $+$ action noise             & 0.71 & \textbf{1.00} & 0.91 \\
     regression                              & 0.54 & 0.93 & 0.87 \\
     regression $+$ action noise      & \textbf{0.77} & \textbf{1.00} & 0.87 \\
     \bottomrule
-    \multicolumn{4}{r}{\footnotesize success, mean over checkpoints 200k--1M; action-noise std 0.1 / 0.5 / 0.15 (scene: 1.7$\times$ flow's spread)}
   \end{tabular}}
 
   \raggedright
-  \begin{itemize}
-    \item Setting flow's $z = 0$ always lowers success (on scene, to MIP's level).
-    \item Adding action noise lifts MIP and regression to flow's level.
-    \item Why: a deterministic closed loop gets stuck. On scene, failed episodes of the deterministic
-          policies spend 55--59\% of steps stalled, with the longest stall averaging 330--356 of 750 steps.
-          With noise, only 9--12\%, the longest averaging 14--20. Stalling grows across checkpoints
-          as the deterministic priors' success decays. On antmaze the ant's stalls are
-          physical, so perturbation cannot free it.
-  \end{itemize}
+  On scene, the deterministic policies' failed episodes are stalled 55--59\%
+  of the time vs.\ 9--12\% with noise. The ant's stalls on antmaze are physical, so noise cannot free it.
 \end{alertblock}
+\vfill
 
 \begin{alertblock}{Effect 2: a high-spread target costs return}
-  We use the same flow prior but the one-step policy is distilled toward $f(s,0)$ only, meaning there is one target per state.
+  Same flow prior, but the one-step policy is distilled toward $f(s,0)$ only.
 
   \centering
   \begin{tabular}{lccc}
@@ -191,66 +190,74 @@
     \textbf{last 3 evals} & \textbf{flow} & \textbf{flow, $z=0$ target} & \textbf{MIP / regression} \\
     \midrule
     antmaze-large & 0.74 & \textbf{0.94} & 0.90 / 0.93 \\
-    scene-play    & 0.77 & 0.46 & 0.43 / 0.44 \\
+    scene-play    & \textbf{0.77} & 0.46 & 0.43 / 0.44 \\
     \bottomrule
   \end{tabular}
 
   \raggedright
-  Flow's antmaze issue comes from the one-step policy's job of matching a $z$-dependent target
-  at $\alpha = 10$, not from the prior. The policy tracks that target as closely as it tracks MIP's
-  (distillation loss 0.020 vs 0.022), so this is a cost of the spread and not a problem of following it.
-  On scene the one-target policy is deterministic, so it stalls as in Effect 1.
+  A single target per state recovers flow on antmaze, so its loss there comes from chasing a target that
+  changes with the noise, not from the prior. Moreover, the policy tracks that target as well as it tracks MIP's. On scene
+  the same change removes flow's randomness, and the policy stalls as in Effect 1.
 \end{alertblock}
-\vspace*{-1ex}  % drop the gap after the column's last block so it ends at the footer
 
+\end{minipage}
 \end{column}
 \separatorcolumn
 
 % ==================== right ====================
 \begin{column}{\colwidth}
+\begin{minipage}[t][\colheight][s]{\linewidth}
 
 \begin{alertblock}{Giving a deterministic prior flow's spread}
   \begin{itemize}
     \item \textbf{MIP}: $f(s,z) = \mathrm{MIP}(s)$ i.e.\ no noise.
     \item \textbf{Stochastic MIP}: noise in the second step's input, $x = 0.9\,a_0 + 0.1\,z$. The network
           learns to remove it, so spread is only 0.04--0.11.
-    \item \textbf{Spread-matched MIP}: $f(s,z) = \mathrm{MIP}(s) + \sigma z$ where $\sigma \approx$ flow's spread. This tests whether matching flow's amount of spread, without its shape, is enough.
+    \item \textbf{Spread-matched MIP}: $f(s,z) = \mathrm{MIP}(s) + \sigma z$ with $\sigma \approx$ flow's spread,
+          i.e.\ flow's amount of spread, without its shape.
   \end{itemize}
 
   \centering
-  {\setlength{\tabcolsep}{0.45em}
-  \begin{tabular}{lcccc}
-    \toprule
-    \textbf{last 3 evals} & \textbf{MIP} & \textbf{stoch.\ MIP} & \textbf{spread-matched} & \textbf{flow} \\
-    \midrule
-    pointmaze-medium, $\sigma$ 0.48            & 0.82 & 0.93 & 1.00               & 1.00 \\
-    pointmaze-large, $\sigma$ 0.5              & 0.06 & 0.05 & 0.12               & 0.15 \\
-    scene, $\sigma$ 0.06 / 0.1 / 0.15          & 0.43 & 0.58 & 0.56 / 0.68 / 0.63 & 0.77 \\
-    antmaze, $\sigma$ 0.14 / 0.18              & 0.90 & 0.90 & 0.86 / 0.76        & 0.74 \\
-    \bottomrule
-  \end{tabular}}
-
   \vspace{0.4ex}
   % x = deployed spread of the one-step policy (measured, after clipping); y = mean of the last 3 evals.
   % Spread-matched line starts at plain MIP (sigma = 0). Numbers from EXPERIMENTS.md (nmip*, smip rows).
-  \pgfplotsset{spreadpanel/.style={scale only axis, width=0.36\linewidth, height=0.15\linewidth,
-      axis lines=left, xtick={0,0.05,0.1}, xticklabel style={/pgf/number format/fixed},
+  \pgfplotsset{spreadpanel/.style={scale only axis, width=0.37\linewidth, height=0.2\linewidth,
+      axis lines=left, xticklabel style={/pgf/number format/fixed},
       tick label style={font=\scriptsize}, label style={font=\scriptsize},
-      title style={font=\footnotesize, yshift=-0.6ex}, xlabel={deployed spread}, xlabel style={yshift=0.8ex}},
+      title style={font=\footnotesize, yshift=-0.6ex}},
     smline/.style={cmured, line width=2.5pt, mark=*, mark size=5pt},
     smip/.style={only marks, mark=diamond*, mark size=7pt, black!55},
     flowref/.style={blue!70!black, dashed, line width=2pt},
     flowpt/.style={only marks, mark=star, mark size=8pt, line width=2.5pt, blue!70!black}}
+  % Deployed spread and last-3 success per arm (EXPERIMENTS.md: midway, smip, nmip* rows).
+  % Pointmaze: MIP / stochastic MIP / spread-matched (sigma 0.48, 0.5) / flow, all alpha 3.
   \begin{tikzpicture}
-    \begin{axis}[spreadpanel, name=scene, title={scene-play}, xmin=-0.005, xmax=0.14, ymin=0.4, ymax=0.8,
-        ytick={0.4,0.6,0.8}, ylabel={success}, ylabel style={yshift=-1ex}]
+    \begin{axis}[spreadpanel, name=pmm, title={pointmaze-medium}, xmin=-0.01, xmax=0.53, ymin=0.75, ymax=1.05,
+        xtick={0,0.25,0.5}, ytick={0.8,0.9,1.0}, ylabel={success}, ylabel style={yshift=-1ex}]
+      \addplot[smline] coordinates {(0.005,0.82) (0.39,1.00)};
+      \addplot[smip] coordinates {(0.11,0.93)};
+      \addplot[flowref, domain=-0.01:0.53] {1.00};
+      \addplot[flowpt] coordinates {(0.475,1.00)};
+    \end{axis}
+    \begin{axis}[spreadpanel, name=pml, at={(pmm.east)}, anchor=west, xshift=3em, title={pointmaze-large},
+        xmin=-0.01, xmax=0.53, ymin=0, ymax=0.2, xtick={0,0.25,0.5}, ytick={0,0.1,0.2}]
+      \addplot[smline] coordinates {(0.004,0.06) (0.41,0.12)};
+      \addplot[smip] coordinates {(0.10,0.05)};
+      \addplot[flowref, domain=-0.01:0.53] {0.15};
+      \addplot[flowpt] coordinates {(0.50,0.15)};
+    \end{axis}
+    \begin{axis}[spreadpanel, name=scene, at={(pmm.south west)}, anchor=north west, yshift=-4.5ex,
+        title={scene-play}, xmin=-0.005, xmax=0.14, ymin=0.4, ymax=0.8, xtick={0,0.05,0.1},
+        ytick={0.4,0.6,0.8}, ylabel={success}, ylabel style={yshift=-1ex}, xlabel={deployed spread},
+        xlabel style={yshift=0.8ex}]
       \addplot[smline] coordinates {(0.003,0.43) (0.051,0.56) (0.085,0.68) (0.128,0.63)};
       \addplot[smip] coordinates {(0.038,0.58)};
       \addplot[flowref, domain=-0.005:0.14] {0.77};
       \addplot[flowpt] coordinates {(0.060,0.77)};
     \end{axis}
     \begin{axis}[spreadpanel, at={(scene.east)}, anchor=west, xshift=3em, title={antmaze-large},
-        xmin=-0.005, xmax=0.15, ymin=0.65, ymax=0.92, ytick={0.7,0.8,0.9}]
+        xmin=-0.005, xmax=0.15, ymin=0.65, ymax=0.92, xtick={0,0.05,0.1}, ytick={0.7,0.8,0.9},
+        xlabel={deployed spread}, xlabel style={yshift=0.8ex}]
       \addplot[smline] coordinates {(0.007,0.90) (0.109,0.86) (0.138,0.76)};
       \addplot[smip] coordinates {(0.072,0.90)};
       \addplot[flowref, domain=-0.005:0.15] {0.74};
@@ -266,36 +273,33 @@
     \draw[blue!70!black, line width=2.5pt] plot[mark=star, mark size=8pt] coordinates {(0.6,0)};} flow}
 
   \raggedright
-  \begin{itemize}
-    \item \textbf{Mazes:} spread-matched MIP ties flow: medium 1.00 vs 1.00, large 0.12 vs 0.15 (within seed spread), fewer zero evals.
-    \item \textbf{Scene:} spread recovers about three quarters of the gap, then levels off about 0.1 below flow;
-          more spread does not close the rest.
-    \item \textbf{Antmaze:} the cost rises steeply toward flow's spread, and MIP with the same spread
-          shows most of flow's deficit (0.14 of 0.16; $\pm$0.15 across seeds, one late collapse).
-  \end{itemize}
+  
 \end{alertblock}
+\vfill
 
 \begin{alertblock}{Takeaways}
   \begin{enumerate}
     \item \textbf{Flow is not necessary but its spread is.} A deterministic prior plus Gaussian noise of flow's
-      spread reproduces flow on the mazes, most of it on scene, and most of flow's penalty on antmaze.
+      spread reproduces most of flow's gains and penalties.
     \item \textbf{Spread works by escaping stalls}, not by picking the right mode: it helps where a perturbed
-      action frees a stuck closed loop (contacts, maze walls) and not where the stall is physical.
-    \item \textbf{Spread also has a cost}: on antmaze flow's target costs about 0.16, most of it
-      from the amount of spread, rising steeply near flow's level.
+      action frees a stuck loop and not where the stall is physical.
+    \item \textbf{Spread also has a cost}: on antmaze, matching a high-spread target costs flow roughly the same
+      as plain noise costs MIP (0.16 vs 0.14).
     \item \textbf{Much Ado's conclusion extends to offline RL with one difference}: the noise the BC policy did not need, the RL policy does.
   \end{enumerate}
 \end{alertblock}
+\vfill
 
 \begin{block}{References}
   \footnotesize
   \begin{itemize}
-    \item Park, Seohong, Qiyang Li, and Sergey Levine. "Flow q-learning." arXiv preprint arXiv:2502.02538 (2025).
-    \item Pan, Chaoyi, et al. "Much ado about noising: Dispelling the myths of generative robotic control." International Conference on Learning Representations. Vol. 2026. 2026.
-    \item Park, Seohong, et al. "Ogbench: Benchmarking offline goal-conditioned rl." International Conference on Learning Representations. Vol. 2025. 2025.
+    \item Park, Seohong, Qiyang Li, and Sergey Levine. ``Flow q-learning.'' arXiv preprint arXiv:2502.02538 (2025).
+    \item Pan, Chaoyi, et al. ``Much ado about noising: Dispelling the myths of generative robotic control.'' International Conference on Learning Representations. Vol. 2026. 2026.
+    \item Park, Seohong, et al. ``Ogbench: Benchmarking offline goal-conditioned rl.'' International Conference on Learning Representations. Vol. 2025. 2025.
   \end{itemize}
 \end{block}
 
+\end{minipage}
 \end{column}
 \separatorcolumn
 

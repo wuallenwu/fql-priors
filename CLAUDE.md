@@ -1,6 +1,8 @@
 # CLAUDE.md — fql-priors (10-703 Deep RL, Fall 2026 final project)
 
-Team: Allen Wu (allenwu), Daniel Guo (dguo3). Two-person team (approved by staff).
+Team: Daniel Guo (dguo3), Allen Wu (allenwu). Two-person team (approved by staff).
+Equal contributors; author order is alphabetical by last name (Daniel Guo, Allen Wu) on the poster, video and
+final report.
 Compute: Modal (course credits, ~$250/person). Base code: FQL (JAX), MIT license.
 
 ## Research question (current framing)

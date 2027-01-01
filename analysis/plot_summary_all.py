@@ -1,6 +1,6 @@
 """Bar chart of final success per prior on all five envs: the midway grid plus pointmaze (alpha 3).
 
-    python analysis/plot_summary_all.py --out poster/figs/summary_all.pdf
+    python analysis/plot_summary_all.py --out summary_all.pdf
 
 Per-seed score = mean of the last 3 evals; bar = mean over seeds, error bar = std, dots = seeds (as in
 plot_summary.py). The multimodal (pointmaze) groups are shaded and the unimodal ones faded: only the

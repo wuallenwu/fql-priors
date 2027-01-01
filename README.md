@@ -15,8 +15,8 @@ prior follows [Much Ado About Noising](https://github.com/simchowitzlabpublic/mu
   and for the D4RL and robomimic converters.
 - `EXPERIMENTS.md` logs every Modal run with its flags, result path and outcome.
 - `results/` holds the CSVs fetched from those runs.
-- `poster/` holds the poster, the slides and the presenter guides, with their LaTeX sources. The report source is
-  on Overleaf.
+- `report.pdf` is the final report and `poster.pdf` is the poster. Their LaTeX sources are not in the repo. The report
+  source is on Overleaf, and the poster source is in the git history.
 
 ## Analysis scripts
 
@@ -53,7 +53,7 @@ The plot scripts run locally and read `results/`. `plot_eval.py` also holds the 
 | `plot_report_main.py` | Report figure `main_results.pdf`, with multimodality above the final success of each prior |
 | `plot_report_spread.py` | Report figure `spread_matched.pdf`, with success against deployed spread. Its numbers are copied from `EXPERIMENTS.md`. |
 | `plot_stall_sites.py` | Report and slides figure `stall_sites.pdf`, with the stall sites on pointmaze-large |
-| `plot_summary_all.py` | Poster figure `poster/figs/summary_all.pdf`, with the final success on all five environments |
+| `plot_summary_all.py` | Poster figure `summary_all.pdf`, with the final success on all five environments |
 | `plot_curves.py` | Learning curves for each environment, for one or more run groups |
 | `plot_eval.py` | Success and spread curves for each environment in one run group, and a score table |
 | `plot_summary.py` | Midway report figure, with the final success on the three midway environments |

@@ -5,7 +5,7 @@ Each dot is the start of the longest windowed stall in one failed episode (stall
 would not match the poster's last-3 numbers.
 
     python analysis/plot_stall_sites.py --panels 'results/followups/sites_pml_mip.csv:MIP' \
-        'results/followups/sites_pml_flow.csv:flow:stochastic' --out poster/figs/stall_sites.pdf
+        'results/followups/sites_pml_flow.csv:flow:stochastic' --out stall_sites.pdf
 """
 
 import argparse

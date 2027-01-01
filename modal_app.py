@@ -27,7 +27,7 @@ image = (
     .apt_install('libegl1', 'libgl1')
     .pip_install_from_requirements('requirements-modal.txt')
     .env({'MUJOCO_GL': 'egl', 'XLA_PYTHON_CLIENT_PREALLOCATE': 'false'})
-    # Code only: local results/ (GBs of fetched checkpoints), poster/ and assets/ are never read on Modal.
+    # Code only: local results/ (GBs of fetched checkpoints) and assets/ are never read on Modal.
     .add_local_dir(
         '.',
         REPO,
@@ -38,7 +38,6 @@ image = (
             '.venv',
             '**/__pycache__',
             'results',
-            'poster',
             'assets',
         ],
     )

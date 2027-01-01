@@ -22,8 +22,5 @@ wandb/
 *.toc
 *.nav
 *.snm
-# local-only outputs: model checkpoints (GBs) and poster/slides extras not kept in the repo
+# local-only outputs: model checkpoints (GBs)
 results/puzzle4x4/
-poster/slides.pptx
-poster/presenter_guide.pdf
-poster/slides_guide.pdf

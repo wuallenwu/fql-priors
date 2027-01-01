@@ -17,20 +17,14 @@ states are from the data.
 """
 
 import argparse
-import csv
-import glob
-import json
-import os
 
 import jax
 import jax.numpy as jnp
-import ml_collections
 import numpy as np
+from common import checkpoints, knn, runs_by_env, write_rows
 
-from agents import agents
 from envs.env_utils import make_env_and_datasets
 from utils.evaluation import evaluate
-from utils.flax_utils import restore_agent
 
 p = argparse.ArgumentParser()
 p.add_argument('--runs', nargs='+', required=True, help='run dirs (globs ok), each with flags.json + params_*.pkl')
@@ -45,30 +39,13 @@ p.add_argument(
 p.add_argument('--out', required=True)
 args = p.parse_args()
 
-runs = sorted(d for pat in args.runs for d in glob.glob(pat))
-by_env = {}
-for d in runs:
-    flags = json.load(open(f'{d}/flags.json'))
-    by_env.setdefault(flags['env_name'], []).append((d, flags))
+by_env = runs_by_env(args.runs)
 
 
 def knn_actions(train, query_obs, k):
-    """Actions at the k nearest training states (standardized obs) and the mean distance to them, brute force."""
-    obs = jnp.asarray(train['observations'])
-    mu, sd = obs.mean(0), obs.std(0) + 1e-6
-    q = (jnp.asarray(query_obs) - mu) / sd
-    best_d, best_i = None, None
-    for start in range(0, obs.shape[0], 200_000):
-        chunk = (obs[start : start + 200_000] - mu) / sd
-        d = (q**2).sum(1)[:, None] - 2 * q @ chunk.T + (chunk**2).sum(1)[None]
-        neg, idx = jax.lax.top_k(-d, k)
-        idx = idx + start
-        if best_d is not None:
-            neg, j = jax.lax.top_k(jnp.concatenate([best_d, neg], 1), k)
-            idx = jnp.take_along_axis(jnp.concatenate([best_i, idx], 1), j, 1)
-        best_d, best_i = neg, idx
-    nb = jnp.asarray(np.asarray(train['actions'])[np.asarray(best_i)])  # (n, k, adim)
-    return nb, float(jnp.sqrt(jnp.maximum(-best_d, 0)).mean())
+    """Actions at the k nearest training states (standardized obs) and the mean distance to them."""
+    idx, sq_dist = knn(train['observations'], query_obs, k, chunk=200_000)
+    return jnp.asarray(np.asarray(train['actions'])[idx]), float(jnp.sqrt(jnp.asarray(sq_dist)).mean())
 
 
 def min_dist(acts, nb):
@@ -95,12 +72,7 @@ for env_name, env_runs in by_env.items():
     noises = jax.random.normal(jax.random.PRNGKey(0), (args.n_noise, args.n_states, val_a.shape[-1]))
 
     for d, flags in env_runs:
-        config = ml_collections.ConfigDict(flags['agent'])
-        agent = agents[config['agent_name']].create(flags['seed'], val_obs[:1], val_a[:1], config)
-        for step in args.steps.split(','):
-            if not os.path.exists(f'{d}/params_{step}.pkl'):
-                continue
-            agent = restore_agent(agent, d, step)
+        for step, config, agent in checkpoints(d, flags, val_obs[:1], val_a[:1], args.steps):
             extra = {}
             if args.rollout_episodes:
                 stats, trajs, _ = evaluate(agent, eval_env, num_eval_episodes=args.rollout_episodes)
@@ -129,9 +101,5 @@ for env_name, env_runs in by_env.items():
             )  # fmt: skip
             print(rows[-1], flush=True)
 
-os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-with open(args.out, 'w', newline='') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
+write_rows(args.out, rows)
 print(f'wrote {len(rows)} rows to {args.out}')

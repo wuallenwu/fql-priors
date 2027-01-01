@@ -16,13 +16,10 @@ steps of one trajectory cannot fill the neighborhood.
 """
 
 import argparse
-import csv
-import os
 
-import jax
-import jax.numpy as jnp
 import matplotlib.pyplot as plt
 import numpy as np
+from common import centroid_gap, knn, write_rows
 
 p = argparse.ArgumentParser()
 p.add_argument('--data', required=True)
@@ -41,24 +38,6 @@ if args.download:
     ogbench.download_datasets(args.names, args.data)
 
 
-def knn(train_obs, query_obs, k, chunk=50_000):
-    """Indices of and standardized distances to the k nearest training states, brute force in chunks."""
-    obs = jnp.asarray(train_obs)
-    mu, sd = obs.mean(0), obs.std(0) + 1e-6
-    q = (jnp.asarray(query_obs) - mu) / sd
-    best_d, best_i = None, None
-    for start in range(0, obs.shape[0], chunk):
-        c = (obs[start : start + chunk] - mu) / sd
-        d = (q**2).sum(1)[:, None] - 2 * q @ c.T + (c**2).sum(1)[None]
-        neg, idx = jax.lax.top_k(-d, k)
-        idx = idx + start
-        if best_d is not None:
-            neg, j = jax.lax.top_k(jnp.concatenate([best_d, neg], 1), k)
-            idx = jnp.take_along_axis(jnp.concatenate([best_i, idx], 1), j, 1)
-        best_d, best_i = neg, idx
-    return np.asarray(best_i), np.sqrt(np.maximum(-np.asarray(best_d), 0))
-
-
 rows, per_state = [], {}
 for name in args.names:
     train = np.load(f'{args.data}/{name}.npz')
@@ -70,7 +49,8 @@ for name in args.names:
     n = min(args.n_states, len(val['observations']))  # small datasets (D4RL human demos) hold out fewer
     q_idx = rng.choice(len(val['observations']), n, replace=False)
     if args.distinct_episodes:
-        cand_idx, cand_dist = knn(train['observations'], val['observations'][q_idx], 100 * args.k)
+        cand_idx, cand_sq = knn(train['observations'], val['observations'][q_idx], 100 * args.k)
+        cand_dist = np.sqrt(cand_sq)
         nb_idx, nb_dist = [], []
         for ci, cd in zip(cand_idx, cand_dist):
             _, first = np.unique(train['episodes'][ci], return_index=True)
@@ -82,45 +62,34 @@ for name in args.names:
         nb_idx, nb_dist = np.stack(nb_idx), np.stack(nb_dist)
         n = len(nb_idx)
     else:
-        nb_idx, nb_dist = knn(train['observations'], val['observations'][q_idx], args.k)
+        nb_idx, nb_sq = knn(train['observations'], val['observations'][q_idx], args.k)
+        nb_dist = np.sqrt(nb_sq)
     acts = actions[nb_idx]  # (n, k, adim)
 
     local_spread = acts.std(1).mean(1)  # per state
-    centroid = acts.mean(1, keepdims=True)
-    centroid_to_nearest = np.linalg.norm(acts - centroid, axis=-1).min(1)
-    pair = np.linalg.norm(acts[:, :, None] - acts[:, None], axis=-1)
-    np.einsum('nii->ni', pair)[:] = np.inf
-    nn_within = pair.min(2).mean(1)
-    centroid_gap = centroid_to_nearest / (nn_within + 1e-8)
+    gap = centroid_gap(acts)
 
     # Nulls: k random dataset actions (no state conditioning), and k samples from one isotropic Gaussian
     # (a single noisy mode) for the centroid gap, which is scale-free.
     rand = actions[rng.choice(len(actions), (n, args.k))]
-    g = rng.standard_normal((n, args.k, acts.shape[-1]))
-    g_pair = np.linalg.norm(g[:, :, None] - g[:, None], axis=-1)
-    np.einsum('nii->ni', g_pair)[:] = np.inf
-    g_gap = np.linalg.norm(g - g.mean(1, keepdims=True), axis=-1).min(1) / g_pair.min(2).mean(1)
+    g_gap = centroid_gap(rng.standard_normal((n, args.k, acts.shape[-1])), eps=0)
     rows.append(
         {
             'dataset': name, 'adim': acts.shape[-1], 'n_states': n, 'k': args.k,
             'local_spread': local_spread.mean(), 'global_spread': actions.std(0).mean(),
             'random_k_spread': rand.std(1).mean(),
-            'centroid_gap': centroid_gap.mean(), 'centroid_gap_median': np.median(centroid_gap),
-            'frac_gap_gt_2': (centroid_gap > 2).mean(),
+            'centroid_gap': gap.mean(), 'centroid_gap_median': np.median(gap),
+            'frac_gap_gt_2': (gap > 2).mean(),
             'gaussian_gap': g_gap.mean(), 'gaussian_frac_gap_gt_2': (g_gap > 2).mean(),
             'state_dist': nb_dist.mean(),
         }
     )  # fmt: skip
-    per_state[name] = (local_spread, centroid_gap)
+    per_state[name] = (local_spread, gap)
     print(
         {k: (round(float(v), 4) if isinstance(v, (float, np.floating)) else v) for k, v in rows[-1].items()}, flush=True
     )
 
-os.makedirs(args.out, exist_ok=True)
-with open(f'{args.out}/multimodality.csv', 'w', newline='') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
+write_rows(f'{args.out}/multimodality.csv', rows)
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.6))
 for name, (ls, cg) in per_state.items():

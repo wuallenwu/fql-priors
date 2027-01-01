@@ -10,9 +10,7 @@ dist/
 exp/
 wandb/
 .venv/
-# midway report (LaTeX source kept out of the repo) and LaTeX build output
-/main.tex
-/main.bib
+# LaTeX build output
 *.aux
 *.bbl
 *.blg
@@ -24,7 +22,6 @@ wandb/
 *.toc
 *.nav
 *.snm
-Project_Title__total_20_points_/
 # local-only outputs: model checkpoints (GBs) and poster/slides extras not kept in the repo
 results/puzzle4x4/
 poster/slides.pptx

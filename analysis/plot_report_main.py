@@ -13,7 +13,7 @@ import glob
 
 import matplotlib.pyplot as plt
 import numpy as np
-from plot_eval import COLORS, PRIORS
+from plot_eval import COLORS, PRIORS, last3, read_evals
 
 # (label, run-dir glob with {prior}, multimodality csv, dataset name in it); multimodal datasets first.
 ENVS = [
@@ -75,11 +75,7 @@ top.set_ylabel('% states\ngap > 2', fontsize=9)
 width = 0.26
 for j, prior in enumerate(PRIORS):
     for i, (label, pattern, _, _) in enumerate(ENVS):
-        scores = []
-        for d in sorted(glob.glob(pattern.format(prior=prior))):
-            with open(f'{d}/eval.csv') as f:
-                rows = list(csv.DictReader(f))
-            scores.append(np.mean([float(r['evaluation/success']) for r in rows[-3:]]))
+        scores = [last3(read_evals(d)) for d in sorted(glob.glob(pattern.format(prior=prior)))]
         x = i + (j - 1) * width
         ax.bar(x, np.mean(scores), width * 0.9, color=COLORS[prior], label=prior if i == 0 else None)
         ax.errorbar(x, np.mean(scores), yerr=np.std(scores, ddof=1), color='black', capsize=2, lw=0.8)

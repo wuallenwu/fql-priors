@@ -324,6 +324,8 @@ def get_config():
             flow_steps=10,  # Number of flow steps.
             prior='flow',  # Behavior prior: 'flow', 'mip', or 'regression'.
             mip_t=0.9,  # MIP's t* (second-step time).
+            # The four options below were added mid-project; the agent reads them with .get(key, default) because
+            # configs restored from older checkpoints' flags.json lack them. Keep the .get calls.
             mip_sample_noise=False,  # MIP sampler: add (1 - t*) z to the second step's input (stochastic MIP).
             mip_noise_std=0.0,  # MIP sampler: std of Gaussian noise added to the output (spread-matched MIP).
             distill_z='random',  # Noise for distillation / deployment: 'random' (FQL default) or 'zero'.

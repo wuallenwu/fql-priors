@@ -10,7 +10,7 @@ import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
-from plot_eval import COLORS, PRIORS, load
+from plot_eval import COLORS, PRIORS, last3, load
 
 ENV_LABELS = {
     'cube-single-play-singletask-v0': 'cube-single',
@@ -27,7 +27,7 @@ def main(group):
     for j, prior in enumerate(PRIORS):
         xs = np.arange(len(envs)) + (j - 1) * width
         for x, env in zip(xs, envs):
-            scores = [np.mean([s for _, s in r['eval'][-3:]]) for r in runs.get((env, prior), [])]
+            scores = [last3(r['eval']) for r in runs.get((env, prior), [])]
             if not scores:
                 continue
             ax.bar(x, np.mean(scores), width * 0.9, color=COLORS[prior], label=prior if env == envs[0] else None)

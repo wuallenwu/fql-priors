@@ -15,20 +15,14 @@ One CSV row per (run, checkpoint step):
 """
 
 import argparse
-import csv
-import glob
-import json
-import os
 
 import jax
 import jax.numpy as jnp
-import ml_collections
 import numpy as np
+from common import checkpoints, runs_by_env, write_rows
 
-from agents import agents
 from envs.env_utils import make_env_and_datasets
 from utils.evaluation import evaluate
-from utils.flax_utils import restore_agent
 
 p = argparse.ArgumentParser()
 p.add_argument('--runs', nargs='+', required=True, help='run dirs (globs ok), each with flags.json + params_*.pkl')
@@ -38,12 +32,7 @@ p.add_argument('--horizon', type=int, default=300, help='skip steps this close t
 p.add_argument('--out', required=True)
 args = p.parse_args()
 
-runs = sorted(d for pat in args.runs for d in glob.glob(pat))
-by_env = {}
-for d in runs:
-    with open(f'{d}/flags.json') as f:
-        flags = json.load(f)
-    by_env.setdefault(flags['env_name'], []).append((d, flags))
+by_env = runs_by_env(args.runs)
 
 
 @jax.jit
@@ -56,12 +45,7 @@ for env_name, env_runs in by_env.items():
     _, eval_env, train, _ = make_env_and_datasets(env_name)
     ex_obs, ex_act = train['observations'][:1], train['actions'][:1]
     for d, flags in env_runs:
-        config = ml_collections.ConfigDict(flags['agent'])
-        agent = agents[config['agent_name']].create(flags['seed'], ex_obs, ex_act, config)
-        for step in args.steps.split(','):
-            if not os.path.exists(f'{d}/params_{step}.pkl'):
-                continue
-            agent = restore_agent(agent, d, step)
+        for step, config, agent in checkpoints(d, flags, ex_obs, ex_act, args.steps):
             stats, trajs, _ = evaluate(agent, eval_env, num_eval_episodes=args.num_episodes)
             q_all, q_min_all, g_all = [], [], []
             for traj in trajs:
@@ -92,9 +76,5 @@ for env_name, env_runs in by_env.items():
             )  # fmt: skip
             print(rows[-1], flush=True)
 
-os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-with open(args.out, 'w', newline='') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
+write_rows(args.out, rows)
 print(f'wrote {len(rows)} rows to {args.out}')

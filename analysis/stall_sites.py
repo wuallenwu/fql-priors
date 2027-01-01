@@ -19,11 +19,10 @@ import glob
 import os
 
 import gymnasium
-import jax
-import jax.numpy as jnp
 import matplotlib.pyplot as plt
 import numpy as np
 import ogbench
+from common import centroid_gap, knn, write_rows
 
 p = argparse.ArgumentParser()
 p.add_argument('--csvs', nargs='+', required=True, help='stuck.py CSVs (globs ok)')
@@ -47,30 +46,9 @@ def degree(xy):
     return sum(open_cell[i + di, j + dj] for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def knn(train_obs, query_obs, k, chunk=50_000):
-    """Indices of the k nearest training states (standardized obs), brute force in chunks; as in multimodality.py."""
-    obs = jnp.asarray(train_obs)
-    mu, sd = obs.mean(0), obs.std(0) + 1e-6
-    q = (jnp.asarray(query_obs) - mu) / sd
-    best_d, best_i = None, None
-    for start in range(0, obs.shape[0], chunk):
-        c = (obs[start : start + chunk] - mu) / sd
-        d = (q**2).sum(1)[:, None] - 2 * q @ c.T + (c**2).sum(1)[None]
-        neg, idx = jax.lax.top_k(-d, k)
-        idx = idx + start
-        if best_d is not None:
-            neg, j = jax.lax.top_k(jnp.concatenate([best_d, neg], 1), k)
-            idx = jnp.take_along_axis(jnp.concatenate([best_i, idx], 1), j, 1)
-        best_d, best_i = neg, idx
-    return np.asarray(best_i)
-
-
-def centroid_gap(query_obs):
-    acts = train['actions'][knn(train['observations'], query_obs, args.k)]
-    to_nearest = np.linalg.norm(acts - acts.mean(1, keepdims=True), axis=-1).min(1)
-    pair = np.linalg.norm(acts[:, :, None] - acts[:, None], axis=-1)
-    np.einsum('nii->ni', pair)[:] = np.inf
-    return to_nearest / (pair.min(2).mean(1) + 1e-8)
+def dataset_gap(query_obs):
+    """Dataset centroid gap at each query state (k-NN actions, as in multimodality.py)."""
+    return centroid_gap(train['actions'][knn(train['observations'], query_obs, args.k)[0]])
 
 
 def parse(s):
@@ -92,7 +70,7 @@ rows = []
 for (prior, mode, group), obs in sorted(groups.items()):
     obs = np.stack(obs)
     deg = np.array([degree(o[:2]) for o in obs])
-    gap = centroid_gap(obs)
+    gap = dataset_gap(obs)
     rows.append(
         {
             'prior': prior, 'mode': mode, 'group': group, 'n': len(obs),
@@ -102,11 +80,7 @@ for (prior, mode, group), obs in sorted(groups.items()):
     )  # fmt: skip
     print(rows[-1], flush=True)
 
-os.makedirs(args.out, exist_ok=True)
-with open(f'{args.out}/stall_sites.csv', 'w', newline='') as f:
-    w = csv.DictWriter(f, fieldnames=list(rows[0]))
-    w.writeheader()
-    w.writerows(rows)
+write_rows(f'{args.out}/stall_sites.csv', rows)
 
 stall_keys = sorted(k for k in groups if k[2] == 'stall')
 fig, axes = plt.subplots(1, len(stall_keys), figsize=(4 * len(stall_keys), 3.4), squeeze=False)

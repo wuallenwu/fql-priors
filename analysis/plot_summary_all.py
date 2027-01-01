@@ -10,12 +10,11 @@ setting and uses alpha 3 for every prior (results/pointmaze/<env>/<prior>/alpha3
 """
 
 import argparse
-import csv
 import glob
 
 import matplotlib.pyplot as plt
 import numpy as np
-from plot_eval import COLORS, PRIORS
+from plot_eval import COLORS, PRIORS, last3, read_evals
 
 ENVS = [  # (label, run-dir glob with {prior}); multimodal first, since only those test the hypothesis
     ('pointmaze-medium', 'results/pointmaze/pointmaze-medium-navigate-singletask-v0/{prior}/alpha3/sd*'),
@@ -38,10 +37,9 @@ for j, prior in enumerate(PRIORS):
         scores = []
         z = n = 0
         for d in sorted(glob.glob(pattern.format(prior=prior))):
-            with open(f'{d}/eval.csv') as f:
-                rows = list(csv.DictReader(f))
-            scores.append(np.mean([float(r['evaluation/success']) for r in rows[-3:]]))
-            late = [float(r['evaluation/success']) for r in rows if float(r['step']) >= 200_000]
+            evals = read_evals(d)
+            scores.append(last3(evals))
+            late = [s for step, s in evals if step >= 200_000]
             z += sum(x == 0 for x in late)
             n += len(late)
         zeros[i, prior] = (z, n)

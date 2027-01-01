@@ -23,6 +23,17 @@ def read_csv(path, cols):
     return [[float(r[c]) for c in cols] for r in rows if all(r.get(c) not in (None, '') for c in cols)]
 
 
+def read_evals(run_dir):
+    """[(step, success)] for every row of a run's eval.csv."""
+    with open(f'{run_dir}/eval.csv') as f:
+        return [(float(r['step']), float(r['evaluation/success'])) for r in csv.DictReader(f)]
+
+
+def last3(evals):
+    """Per-run score used throughout: mean success of the last 3 evals; evals = [(step, success), ...]."""
+    return sum(s for _, s in evals[-3:]) / len(evals[-3:])
+
+
 def load(group):
     runs = defaultdict(list)  # (env, prior) -> list of dict(seed, eval, train)
     for dirpath, _, files in os.walk(f'results/{group}'):
@@ -81,8 +92,8 @@ def table(runs):
     print(f'{"env":40s} {"prior":11s} {"seeds":>5s} {"final":>7s} {"last3":>7s}')
     for (env, prior), rs in sorted(runs.items(), key=lambda kv: (kv[0][0], PRIORS.index(kv[0][1]))):
         final = sum(r['eval'][-1][1] for r in rs) / len(rs)
-        last3 = sum(sum(v for _, v in r['eval'][-3:]) / len(r['eval'][-3:]) for r in rs) / len(rs)
-        print(f'{env:40s} {prior:11s} {len(rs):5d} {final:7.2f} {last3:7.2f}')
+        score = sum(last3(r['eval']) for r in rs) / len(rs)
+        print(f'{env:40s} {prior:11s} {len(rs):5d} {final:7.2f} {score:7.2f}')
 
 
 if __name__ == '__main__':

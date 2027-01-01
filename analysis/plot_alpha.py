@@ -7,13 +7,14 @@ the seed-0 midway run. Score = mean of the last 3 evals (single seed, so read ga
 """
 
 import matplotlib.pyplot as plt
-from plot_eval import COLORS, PRIORS, load
+from plot_eval import COLORS, PRIORS, last3, load
 
+# Same values as modal_app.PUBLISHED_FLAGS.
 PUBLISHED = {'antmaze-large-navigate-singletask-v0': 10, 'scene-play-singletask-v0': 300}
 
 
 def score(run):
-    return sum(s for _, s in run['eval'][-3:]) / 3
+    return last3(run['eval'])
 
 
 def main():

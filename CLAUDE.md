@@ -122,7 +122,6 @@ checkpoint every 100k (the `modal_app.py::batch` defaults).
   see `diff agents/fql.py agents/fql_prior.py` for the changes.
 - `EXPERIMENTS.md` — log of every Modal run (flags, status, result path). Add a row when
   launching, fill in the outcome when it finishes.
-- `TODO.md` — task list for the midway report.
 
 Run (smoke test first, always):
 ```
